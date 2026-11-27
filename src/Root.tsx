@@ -4,6 +4,7 @@ import { Composition } from "remotion";
 import { Demo, demoSchema } from "./demo/Demo";
 import { Heist, heistSchema } from "./v01/Heist";
 import { HeroPreview, HeroSheet } from "./characters/HeroSheet";
+import { Part1, PART1_FRAMES } from "./v02/Part1";
 
 // Every video = one <Composition>. Add yours below (import it, give it an id, size, fps and length).
 export const RemotionRoot: React.FC = () => (
@@ -15,6 +16,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Demo-Wide" component={Demo} width={1920} height={1080} fps={30} durationInFrames={240}
       defaultProps={demoSchema} />
     {/* your videos */}
+    {/* v02 · Persian · Part 1 — first ~12 s, code-drawn scenes, ElevenLabs Persian voice */}
+    <Composition id="FA-Part1-Intro" component={Part1} width={1080} height={1920} fps={30} durationInFrames={PART1_FRAMES} />
     {/* main character drawn in code: sheet (still) + 6 s animated preview */}
     <Composition id="Hero-Sheet" component={HeroSheet} width={2200} height={1100} fps={30} durationInFrames={1} />
     <Composition id="Hero-Preview" component={HeroPreview} width={1080} height={1920} fps={30} durationInFrames={180} />

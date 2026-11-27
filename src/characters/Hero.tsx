@@ -19,6 +19,8 @@ export const HERO_COLORS = {
   jeansShade: "#23262C",
   shoe: "#F1ECE0",
   sole: "#CFC6B4",
+  cap: "#D23A2F",
+  capShade: "#A92A22",
 };
 
 type ArmPose = { shoulder: number; elbow: number }; // degrees; 0 = hanging straight down
@@ -31,6 +33,7 @@ export type HeroProps = {
   talk?: number; // 0…1 mouth opening while speaking
   sweat?: number; // 0…1 opacity of sweat drop
   bag?: boolean; // duffel bag strap over shoulder
+  carry?: boolean; // a duffel bag in each hand
   style?: React.CSSProperties;
   width?: number;
   headOnly?: boolean;
@@ -78,16 +81,18 @@ export const HeroHead: React.FC<HeroProps> = ({ expression = "neutral", blink = 
       {/* stubble */}
       <path d="M150 192 Q152 238 180 256 Q200 268 222 256 Q250 238 252 192 Q246 226 226 240 Q200 250 176 240 Q156 226 150 192 Z" fill="#000" opacity={0.16} />
       <path d="M180 214 Q201 206 222 214 L222 246 Q201 256 180 246 Z" fill="#000" opacity={0.1} />
-      {/* hair volume (curly cloud) */}
-      <path d="M136 146 Q120 116 132 92 Q124 66 150 58 Q158 36 184 40 Q200 26 222 36 Q246 28 258 48 Q282 54 276 80 Q290 102 274 124 Q278 140 266 150 Z" fill={C.hair} {...S} />
-      {/* hair */}
-      <path
-        d="M136 156 Q118 96 146 64 Q160 36 196 38 Q236 26 260 58 Q290 90 268 156 Q264 120 250 108 Q244 128 228 112 Q216 130 200 110 Q186 130 172 112 Q160 128 150 110 Q140 126 136 156 Z"
-        fill={C.hair} {...S}
-      />
-      <path d="M140 80 Q150 62 168 66 M178 52 Q196 42 210 54 M222 50 Q240 44 252 60 M150 100 Q160 88 176 94 M236 92 Q252 86 262 100"
-        fill="none" stroke="#3a332d" strokeWidth={3.5} strokeLinecap="round" />
-      <path d="M170 60 Q190 52 206 62 M214 56 Q232 50 246 64" fill="none" stroke="#3a332d" strokeWidth={3} strokeLinecap="round" />
+      {/* short hair: sideburns + nape under the cap */}
+      <path d="M144 112 L144 182 Q148 162 158 150 L160 112 Z" fill={C.hair} {...S} strokeWidth={4} />
+      <path d="M258 112 L258 182 Q254 162 244 150 L242 112 Z" fill={C.hair} {...S} strokeWidth={4} />
+      {/* red baseball cap */}
+      <path d="M142 120 Q140 60 201 54 Q262 60 260 120 Z" fill={C.cap} {...S} />
+      <path d="M232 62 Q260 74 260 120 L238 120 Q240 86 232 62 Z" fill={C.capShade} opacity={0.8} />
+      <path d="M201 56 L201 116 M170 64 Q162 88 164 116 M232 64 Q240 88 238 116" fill="none" stroke={C.capShade} strokeWidth={3} />
+      <circle cx={201} cy={56} r={6} fill={C.capShade} {...S} strokeWidth={3} />
+      <path d="M154 96 Q176 88 198 90" fill="none" stroke="#e8675f" strokeWidth={5} strokeLinecap="round" opacity={0.7} />
+      {/* brim */}
+      <path d="M150 114 Q201 102 252 114 Q266 128 246 138 Q201 128 156 138 Q136 128 150 114 Z" fill={C.capShade} {...S} />
+      <path d="M160 132 Q201 122 242 132" fill="none" stroke="#00000040" strokeWidth={4} />
       {/* eyes */}
       {[176, 226].map((cx, i) => (
         <g key={cx}>
@@ -115,7 +120,23 @@ export const HeroHead: React.FC<HeroProps> = ({ expression = "neutral", blink = 
   );
 };
 
-const Arm: React.FC<{ x: number; y: number; pose: ArmPose; side: 1 | -1 }> = ({ x, y, pose, side }) => (
+export const Duffel: React.FC<{ hue?: number; money?: boolean }> = ({ hue = 140, money = true }) => (
+  <g>
+    <path d="M-34 -8 Q0 -46 34 -8" fill="none" stroke={C.line} strokeWidth={9} strokeLinecap="round" />
+    {money && [-26, 0, 24].map((r, i) => (
+      <g key={i} transform={`translate(${-34 + i * 30} ${-4}) rotate(${r})`}>
+        <rect x={-16} y={-14} width={34} height={16} rx={2} fill="#9fc79a" stroke="#3d6b45" strokeWidth={2} />
+      </g>
+    ))}
+    <rect x={-70} y={-6} width={140} height={78} rx={36} fill={`hsl(${hue},20%,20%)`} {...S} />
+    <path d="M-58 40 Q0 60 58 40" fill="none" stroke="#00000055" strokeWidth={10} />
+    <path d="M-52 6 L52 6" stroke="#b8a77a" strokeWidth={4} strokeLinecap="round" />
+    <rect x={-66} y={14} width={14} height={44} rx={6} fill={`hsl(${hue},20%,14%)`} />
+    <rect x={52} y={14} width={14} height={44} rx={6} fill={`hsl(${hue},20%,14%)`} />
+  </g>
+);
+
+const Arm: React.FC<{ x: number; y: number; pose: ArmPose; side: 1 | -1; carry?: boolean }> = ({ x, y, pose, side, carry }) => (
   <g transform={`translate(${x} ${y}) rotate(${pose.shoulder * side})`}>
     <circle cx={0} cy={4} r={28} fill={C.jacket} {...S} />
     {/* upper sleeve */}
@@ -129,12 +150,13 @@ const Arm: React.FC<{ x: number; y: number; pose: ArmPose; side: 1 | -1 }> = ({ 
       {/* hand */}
       <path d="M-17 118 Q-22 150 -6 158 Q14 162 19 146 Q22 130 17 118 Z" fill={C.skin} {...S} />
       <path d="M-6 132 L-8 150 M4 134 L3 154" stroke={C.skinShade} strokeWidth={3} strokeLinecap="round" />
+      {carry && <g transform={`translate(0 176) rotate(${-(pose.shoulder + pose.elbow) * side})`}><Duffel hue={side === 1 ? 140 : 20} /></g>}
     </g>
   </g>
 );
 
 export const Hero: React.FC<HeroProps> = (props) => {
-  const { armL = { shoulder: 10, elbow: 0 }, armR = { shoulder: 10, elbow: 0 }, bag = false, width = 400, style, headOnly } = props;
+  const { armL = { shoulder: 10, elbow: 0 }, armR = { shoulder: 10, elbow: 0 }, bag = false, carry = false, width = 400, style, headOnly } = props;
   if (headOnly)
     return (
       <svg viewBox="110 20 190 260" width={width} style={style}>
@@ -159,7 +181,7 @@ export const Hero: React.FC<HeroProps> = (props) => {
       <path d="M94 888 L202 888 M198 888 L306 888" stroke={C.sole} strokeWidth={10} />
       <path d="M124 846 L172 862 M228 862 L276 846" stroke="#2c3e50" strokeWidth={7} strokeLinecap="round" />
       {/* arm behind (character's left = viewer right) */}
-      <Arm x={274} y={314} pose={armR} side={-1} />
+      <Arm x={274} y={314} pose={armR} side={-1} carry={carry} />
       {/* torso: t-shirt + jacket */}
       <path d="M170 296 L232 296 L236 552 L166 552 Z" fill={C.shirt} {...S} />
       <path d="M122 304 Q160 286 180 292 L184 556 Q140 556 100 544 Z" fill={C.jacket} {...S} />
@@ -181,7 +203,7 @@ export const Hero: React.FC<HeroProps> = (props) => {
         <HeroHead {...props} />
       </g>
       {/* arm in front (character's right = viewer left) */}
-      <Arm x={126} y={314} pose={armL} side={1} />
+      <Arm x={126} y={314} pose={armL} side={1} carry={carry} />
     </svg>
   );
 };
