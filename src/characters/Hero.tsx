@@ -1,0 +1,187 @@
+import React from "react";
+
+// The story's main character ("you"), drawn entirely in SVG so every part can move:
+// eyes blink, brows/mouth change with the expression, arms rotate at shoulder and elbow, pupils look around.
+// Inspired by concept #1 (young Iranian man, olive bomber jacket, mustache, messy hair) — flat comic style.
+
+export type Expression = "neutral" | "shocked" | "smug" | "worried" | "happy";
+
+export const HERO_COLORS = {
+  line: "#1E1A16",
+  skin: "#C68A5C",
+  skinShade: "#A66C43",
+  hair: "#1A1613",
+  jacket: "#66733A",
+  jacketShade: "#4E5A2B",
+  rib: "#3B4320",
+  shirt: "#17171A",
+  jeans: "#2E3239",
+  jeansShade: "#23262C",
+  shoe: "#F1ECE0",
+  sole: "#CFC6B4",
+};
+
+type ArmPose = { shoulder: number; elbow: number }; // degrees; 0 = hanging straight down
+export type HeroProps = {
+  expression?: Expression;
+  blink?: number; // 0 open … 1 closed
+  look?: { x: number; y: number }; // pupil offset −1…1
+  armL?: ArmPose; // character's right arm (viewer's left)
+  armR?: ArmPose;
+  talk?: number; // 0…1 mouth opening while speaking
+  sweat?: number; // 0…1 opacity of sweat drop
+  bag?: boolean; // duffel bag strap over shoulder
+  style?: React.CSSProperties;
+  width?: number;
+  headOnly?: boolean;
+};
+
+const C = HERO_COLORS;
+const S = { stroke: C.line, strokeWidth: 5, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+
+const FACES: Record<Expression, { bl: number; br: number; by: number; eye: number; pupil: number; mouth: string }> = {
+  neutral: { bl: 4, br: -4, by: 0, eye: 9, pupil: 5.5, mouth: "line" },
+  shocked: { bl: -14, br: 14, by: -12, eye: 13, pupil: 4, mouth: "o" },
+  smug: { bl: 10, br: -16, by: 2, eye: 5.5, pupil: 5.5, mouth: "smirk" },
+  worried: { bl: -16, br: 16, by: -4, eye: 9, pupil: 5, mouth: "wavy" },
+  happy: { bl: -4, br: 4, by: -4, eye: 7, pupil: 5.5, mouth: "smile" },
+};
+
+const Mouth: React.FC<{ kind: string; talk: number }> = ({ kind, talk }) => {
+  const open = 4 + talk * 14;
+  if (kind === "o" || talk > 0.05)
+    return (
+      <ellipse cx={201} cy={232} rx={kind === "o" ? 11 : 12} ry={kind === "o" ? 14 : open / 2 + 2} fill="#5A1F1A" {...S} strokeWidth={4} />
+    );
+  if (kind === "smirk") return <path d="M186 232 Q204 236 220 224" fill="none" {...S} strokeWidth={4.5} />;
+  if (kind === "wavy") return <path d="M184 234 Q192 228 200 234 Q208 240 218 232" fill="none" {...S} strokeWidth={4.5} />;
+  if (kind === "smile") return <path d="M184 228 Q201 246 220 228 Q201 238 184 228 Z" fill="#5A1F1A" {...S} strokeWidth={4} />;
+  return <path d="M188 232 Q201 234 214 231" fill="none" {...S} strokeWidth={4.5} />;
+};
+
+export const HeroHead: React.FC<HeroProps> = ({ expression = "neutral", blink = 0, look = { x: 0, y: 0 }, talk = 0, sweat = 0 }) => {
+  const f = FACES[expression];
+  const ry = Math.max(0.6, f.eye * (1 - blink));
+  const px = look.x * 5;
+  const py = look.y * 3;
+  return (
+    <g>
+      {/* ears */}
+      <ellipse cx={143} cy={172} rx={12} ry={20} fill={C.skin} {...S} />
+      <ellipse cx={258} cy={172} rx={12} ry={20} fill={C.skinShade} {...S} />
+      {/* neck */}
+      <path d="M180 240 L180 300 L222 300 L222 240 Z" fill={C.skinShade} {...S} />
+      {/* face */}
+      <path d="M146 130 Q146 78 200 76 Q256 78 256 132 L256 178 Q256 232 222 256 Q200 270 178 256 Q144 232 144 178 Z" fill={C.skin} {...S} />
+      {/* face shade (right side) */}
+      <path d="M232 92 Q256 104 256 140 L256 178 Q256 230 222 256 Q238 220 240 178 Q242 130 232 92 Z" fill={C.skinShade} opacity={0.75} />
+      {/* stubble */}
+      <path d="M150 192 Q152 238 180 256 Q200 268 222 256 Q250 238 252 192 Q246 226 226 240 Q200 250 176 240 Q156 226 150 192 Z" fill="#000" opacity={0.16} />
+      <path d="M180 214 Q201 206 222 214 L222 246 Q201 256 180 246 Z" fill="#000" opacity={0.1} />
+      {/* hair volume (curly cloud) */}
+      <path d="M136 146 Q120 116 132 92 Q124 66 150 58 Q158 36 184 40 Q200 26 222 36 Q246 28 258 48 Q282 54 276 80 Q290 102 274 124 Q278 140 266 150 Z" fill={C.hair} {...S} />
+      {/* hair */}
+      <path
+        d="M136 156 Q118 96 146 64 Q160 36 196 38 Q236 26 260 58 Q290 90 268 156 Q264 120 250 108 Q244 128 228 112 Q216 130 200 110 Q186 130 172 112 Q160 128 150 110 Q140 126 136 156 Z"
+        fill={C.hair} {...S}
+      />
+      <path d="M140 80 Q150 62 168 66 M178 52 Q196 42 210 54 M222 50 Q240 44 252 60 M150 100 Q160 88 176 94 M236 92 Q252 86 262 100"
+        fill="none" stroke="#3a332d" strokeWidth={3.5} strokeLinecap="round" />
+      <path d="M170 60 Q190 52 206 62 M214 56 Q232 50 246 64" fill="none" stroke="#3a332d" strokeWidth={3} strokeLinecap="round" />
+      {/* eyes */}
+      {[176, 226].map((cx, i) => (
+        <g key={cx}>
+          <ellipse cx={cx} cy={162} rx={13} ry={ry} fill="#F7F1E6" {...S} strokeWidth={3.5} />
+          {ry > 2 && <circle cx={cx + px + (expression === "smug" ? 4 : 0)} cy={162 + py} r={Math.min(f.pupil, ry)} fill={C.line} />}
+          {ry > 2 && <circle cx={cx + px + 2} cy={160 + py} r={1.6} fill="#fff" />}
+          {/* heavy upper lid for smug / tired look */}
+          {expression === "smug" && ry > 2 && <path d={`M${cx - 14} ${162 - ry + 1} L${cx + 14} ${162 - ry + 1}`} {...S} strokeWidth={5} />}
+          {i === 0 ? null : null}
+        </g>
+      ))}
+      {/* brows */}
+      <rect x={158} y={136 + f.by} width={36} height={10} rx={5} fill={C.hair} transform={`rotate(${f.bl} 176 ${141 + f.by})`} />
+      <rect x={208} y={136 + f.by} width={36} height={10} rx={5} fill={C.hair} transform={`rotate(${f.br} 226 ${141 + f.by})`} />
+      {/* nose */}
+      <path d="M204 158 Q200 186 192 198 Q200 206 212 200" fill="none" {...S} strokeWidth={4} />
+      {/* mustache */}
+      <path d="M182 216 Q201 204 220 216 Q214 223 201 219 Q189 223 182 216 Z" fill={C.hair} {...S} strokeWidth={3} />
+      <Mouth kind={f.mouth} talk={talk} />
+      {/* sweat */}
+      {sweat > 0 && (
+        <path d="M254 120 Q264 136 262 144 Q258 152 250 148 Q244 142 254 120 Z" fill="#9BD8F2" opacity={sweat} {...S} strokeWidth={3} />
+      )}
+    </g>
+  );
+};
+
+const Arm: React.FC<{ x: number; y: number; pose: ArmPose; side: 1 | -1 }> = ({ x, y, pose, side }) => (
+  <g transform={`translate(${x} ${y}) rotate(${pose.shoulder * side})`}>
+    <circle cx={0} cy={4} r={28} fill={C.jacket} {...S} />
+    {/* upper sleeve */}
+    <path d="M-26 -6 Q-32 60 -24 128 L22 128 Q28 60 24 -6 Z" fill={C.jacket} {...S} />
+    <path d={side === 1 ? "M8 0 Q22 60 18 126 L22 128 Q28 60 24 -6 Z" : "M-8 0 Q-22 60 -18 126 L-24 128 Q-32 60 -26 -6 Z"} fill={C.jacketShade} opacity={0.8} />
+    <g transform={`translate(0 122) rotate(${pose.elbow * side})`}>
+      {/* forearm */}
+      <path d="M-24 -6 Q-26 50 -20 104 L20 104 Q26 50 22 -6 Z" fill={C.jacket} {...S} />
+      {/* cuff */}
+      <path d="M-21 96 L21 96 L20 120 L-20 120 Z" fill={C.rib} {...S} strokeWidth={4} />
+      {/* hand */}
+      <path d="M-17 118 Q-22 150 -6 158 Q14 162 19 146 Q22 130 17 118 Z" fill={C.skin} {...S} />
+      <path d="M-6 132 L-8 150 M4 134 L3 154" stroke={C.skinShade} strokeWidth={3} strokeLinecap="round" />
+    </g>
+  </g>
+);
+
+export const Hero: React.FC<HeroProps> = (props) => {
+  const { armL = { shoulder: 10, elbow: 0 }, armR = { shoulder: 10, elbow: 0 }, bag = false, width = 400, style, headOnly } = props;
+  if (headOnly)
+    return (
+      <svg viewBox="110 20 190 260" width={width} style={style}>
+        <HeroHead {...props} />
+      </svg>
+    );
+  return (
+    <svg viewBox="0 -90 400 1000" width={width} style={{ overflow: "visible", ...style }}>
+      <defs>
+        <pattern id="heroDots" width="7" height="7" patternUnits="userSpaceOnUse">
+          <circle cx="3.5" cy="3.5" r="1.4" fill="#000" opacity="0.35" />
+        </pattern>
+      </defs>
+      {/* legs */}
+      <path d="M126 548 L116 836 L194 836 L200 566 Z" fill={C.jeans} {...S} />
+      <path d="M200 566 L206 836 L284 836 L276 548 Z" fill={C.jeans} {...S} />
+      <path d="M248 560 L258 834 L284 836 L276 548 Z" fill={C.jeansShade} />
+      <path d="M158 600 L154 820 M240 600 L246 820" stroke="#3b4048" strokeWidth={3} />
+      {/* shoes */}
+      <path d="M100 826 Q88 898 118 904 L200 904 Q210 860 196 826 Z" fill={C.shoe} {...S} />
+      <path d="M204 826 Q190 860 200 904 L282 904 Q312 898 300 826 Z" fill={C.shoe} {...S} />
+      <path d="M94 888 L202 888 M198 888 L306 888" stroke={C.sole} strokeWidth={10} />
+      <path d="M124 846 L172 862 M228 862 L276 846" stroke="#2c3e50" strokeWidth={7} strokeLinecap="round" />
+      {/* arm behind (character's left = viewer right) */}
+      <Arm x={274} y={314} pose={armR} side={-1} />
+      {/* torso: t-shirt + jacket */}
+      <path d="M170 296 L232 296 L236 552 L166 552 Z" fill={C.shirt} {...S} />
+      <path d="M122 304 Q160 286 180 292 L184 556 Q140 556 100 544 Z" fill={C.jacket} {...S} />
+      <path d="M278 304 Q240 286 220 292 L216 556 Q260 556 300 544 Z" fill={C.jacket} {...S} />
+      <path d="M248 300 Q276 310 280 330 L300 544 Q262 552 236 554 Q256 420 248 300 Z" fill={C.jacketShade} opacity={0.85} />
+      <path d="M248 300 Q276 310 280 330 L300 544 Q262 552 236 554 Q256 420 248 300 Z" fill="url(#heroDots)" opacity={0.6} />
+      {/* zipper edges */}
+      <path d="M182 300 L186 552 M218 300 L214 552" stroke="#b8ad8a" strokeWidth={3} />
+      {/* sleeve pocket */}
+      <path d="M118 360 L146 356 L148 392 L120 396 Z" fill={C.jacketShade} {...S} strokeWidth={3.5} />
+      {/* hem band */}
+      <path d="M100 536 Q140 548 184 550 L184 580 Q140 578 98 566 Z" fill={C.rib} {...S} />
+      <path d="M300 536 Q260 548 216 550 L216 580 Q260 578 302 566 Z" fill={C.rib} {...S} />
+      {/* collar */}
+      <path d="M160 290 Q200 318 240 290 L252 306 Q200 344 148 306 Z" fill={C.rib} {...S} />
+      {bag && <path d="M150 296 L268 540" stroke="#20201c" strokeWidth={16} strokeLinecap="round" />}
+      {/* head (bigger, cartoon proportions) */}
+      <g transform="translate(200 268) scale(1.38) translate(-200 -268)">
+        <HeroHead {...props} />
+      </g>
+      {/* arm in front (character's right = viewer left) */}
+      <Arm x={126} y={314} pose={armL} side={1} />
+    </svg>
+  );
+};
