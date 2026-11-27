@@ -2,6 +2,7 @@ import "./index.css";
 import "./fonts";
 import { Composition } from "remotion";
 import { Demo, demoSchema } from "./demo/Demo";
+import { Heist, heistSchema } from "./v01/Heist";
 
 // Every video = one <Composition>. Add yours below (import it, give it an id, size, fps and length).
 export const RemotionRoot: React.FC = () => (
@@ -13,5 +14,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Demo-Wide" component={Demo} width={1920} height={1080} fps={30} durationInFrames={240}
       defaultProps={demoSchema} />
     {/* your videos */}
+    {/* v01 · "You stole $10 million" — part 1 test (first ~11 s), voice: ElevenLabs Christian, take 2 */}
+    <Composition id="Heist-Intro" component={Heist} width={1080} height={1920} fps={30} durationInFrames={348}
+      defaultProps={heistSchema} />
   </>
 );

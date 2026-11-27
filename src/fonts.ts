@@ -5,10 +5,13 @@ import { continueRender, delayRender, staticFile } from "remotion";
 // Your own fonts: drop the .ttf into public/fonts/ and change the family/file below — every style reads these two names.
 export const FONT_TEXT = "IRANSansX Text";
 export const FONT_NUM = "IRANSansX Black";
+// Same family with Latin digits (0-9) — for English captions and numbers in English videos.
+export const FONT_LATIN = "IRANSansX Latin";
 
 const fonts: [string, string][] = [
   [FONT_TEXT, "fonts/IRANSansXFaNum-DemiBold.ttf"],
   [FONT_NUM, "fonts/IRANSansXFaNum-Black.ttf"],
+  [FONT_LATIN, "fonts/IRANSansX-ExtraBold.ttf"],
 ];
 
 const handle = delayRender("Loading fonts");
