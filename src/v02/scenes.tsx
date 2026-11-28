@@ -26,7 +26,7 @@ const Bill: React.FC<{ x: number; y: number; r?: number; w?: number }> = ({ x, y
 export const SceneRoom: React.FC = () => {
   const { t, f, fps } = useT();
   const tTen = at("ده"), tIn = at("توی"), tFour = at("چهارتا"), tBed = at("روی");
-  const push = interpolate(t, [0, 6], [1.0, 1.05]);
+  const push = interpolate(t, [0, 7.3], [1.0, 1.05]);
   // character acting
   let expr: Expression = "neutral";
   if (t >= tTen) expr = "shocked";
@@ -126,7 +126,7 @@ export const SceneRoom: React.FC = () => {
         </svg>
         {/* the character */}
         <div style={{ position: "absolute", left: 730, top: 720 }}>
-          <Hero width={340} expression={expr} blink={blinkAt(t, [0.9, 3.6, 5.3])} look={look}
+          <Hero width={340} expression={expr} blink={blinkAt(t, [0.9, 3.6, 6.2])} look={look}
             armL={{ shoulder, elbow }} armR={{ shoulder, elbow }} />
         </div>
         <NameTag text="تو" x={850} y={630} at={0.25} />
@@ -141,10 +141,10 @@ export const SceneBlinds: React.FC = () => {
   const { t } = useT();
   const tNow = at("الان");
   const tHard = at("قسمتِ");
-  const push = interpolate(t, [5.6, 9.4], [1.0, 1.1]);
+  const push = interpolate(t, [6.9, 11.3], [1.0, 1.1]);
   const sh = shake(t, tNow, 26, "now");
   const expr: Expression = t >= tNow ? "shocked" : "worried";
-  const lookX = t < tNow ? Math.sin((t - 5.6) * 3.2) * 0.9 : 0;
+  const lookX = t < tNow ? Math.sin((t - 6.9) * 3.2) * 0.9 : 0;
   const police = t >= tNow ? interpolate(t, [tNow, tNow + 0.12], [0, 1], clamp) : 0;
   const redOn = Math.floor((t - tNow) * 6) % 2 === 0;
   const dim = interpolate(t, [tHard, tHard + 0.5], [1, 0.7], clamp);
@@ -172,7 +172,7 @@ export const SceneBlinds: React.FC = () => {
         <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 55%, #3a2a2f, #0e0a10 70%)" }} />
         <div style={{ position: "absolute", left: -10, top: 250, filter: `brightness(${dim})` }}>
           <svg viewBox="110 20 190 260" width={1100}>
-            <HeroHead expression={expr} look={{ x: lookX, y: 0 }} sweat={1} blink={blinkAt(t, [6.4, 7.6])} />
+            <HeroHead expression={expr} look={{ x: lookX, y: 0 }} sweat={1} blink={blinkAt(t, [7.9, 9.0])} />
           </svg>
         </div>
         {/* blinds */}
@@ -209,7 +209,7 @@ export const SceneLot: React.FC = () => {
   const { t, f } = useT();
   const t0 = at("چون");
   const tTrail = at("رَد");
-  const prog = interpolate(t, [t0 - 0.3, t0 + 2.9], [0, 1], clamp);
+  const prog = interpolate(t, [t0 - 0.4, t0 + 3.4], [0, 1], clamp);
   const ease = 1 - (1 - prog) ** 1.6;
   const hx = interpolate(ease, [0, 1], [300, 560]);
   const hy = interpolate(ease, [0, 1], [1000, 1180]);
@@ -222,7 +222,7 @@ export const SceneLot: React.FC = () => {
     y: interpolate(1 - (1 - p) ** 1.6, [0, 1], [1150, 1640]) + random(`by${i}`) * 30, r: random(`br${i}`) * 80 - 40,
   }));
   const trail = interpolate(t, [tTrail - 0.1, tTrail + 0.7], [0, 1], clamp);
-  const push = interpolate(t, [9, 12.4], [1.05, 1.0]);
+  const push = interpolate(t, [10.7, 15.2], [1.05, 1.0]);
   return (
     <AbsoluteFill style={{ background: "#0b0f22", overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `scale(${push})` }}>
@@ -291,7 +291,7 @@ export const SceneLot: React.FC = () => {
         {/* the character walking with two bags */}
         <div style={{ position: "absolute", left: hx, top: hy - bob, transform: `rotate(${sway}deg)`, transformOrigin: "50% 100%" }}>
           <Hero width={400 * hs} expression="worried" look={{ x: 0.6, y: 0.4 }} carry sweat={0.8}
-            armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 8, elbow: 0 }} blink={blinkAt(t, [10.2, 11.5])} />
+            armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 8, elbow: 0 }} blink={blinkAt(t, [12.0, 13.6])} />
         </div>
       </AbsoluteFill>
       <Vignette s={0.7} />
