@@ -1,21 +1,22 @@
-[   0.1-   2.4] You took a job no one else wanted.
-[   3.8-   6.3] Seven nights! I'll be back in the morning!
-[   6.8-   8.7] Morning, kid! Never at night!
-[   9.8-  13.8] The last keeper, Harlan, kept this light for 30 years.
-[  13.8-  16.0] A month ago, he vanished.
-[  17.0-  19.1] His rules were still pinned to the wall.
-[  20.0-  24.1] Rule 1. The light must burn from dusk to dawn. Always.
-[  24.9-  28.4] Rule 2. Never answer the radio after 3 a.m.
-[  28.4-  32.9] Rule 3. Nobody comes to the island at night. Nobody.
-[  33.5-  39.2] Rule 4. There are 99 steps to the lamp. If you count 100, go back down.
-[  39.9-  42.9] Rule 5 was scratched out. Hard.
-[  44.2-  45.5] 99 steps.
-[  46.8-  49.5] Count them. Harlan always did.
-[  52.9-  54.6] Dusk. The light is on.
-[  56.6-  59.9] You write it down. Like Harlan did. Every night.
-[  62.1-  62.8] 3 o'clock.
-[  64.9-  65.3] Mayday!
-[  65.4-  70.3] Mayday! Fishing vessel Marigold! We've lost our engine! We can't see your light!
-[  71.0-  74.2] The light is on, and there is no boat out there.
-[  76.3-  76.8] Keeper?
-[  76.8-  91.9] The call started at 3 o'clock. Do you answer?
+Part 1 reference — full dialogue (Whisper large-v3, checked clip by clip against the video)
+[00:00] NARRATOR: You took a job no one else wanted.
+[00:03] MOSS (boatman): Seven nights! I'll be back in the morning!
+[00:06] MOSS: Morning, kid! Never at night!
+[00:10] NARRATOR: The last keeper, Harlan, kept this light for 30 years.
+[00:14] NARRATOR: A month ago, he vanished.
+[00:17] NARRATOR: His rules were still pinned to the wall.
+[00:20] NARRATOR: Rule 1. The light must burn from dusk to dawn. Always.
+[00:24] NARRATOR: Rule 2. Never answer the radio after 3 a.m.
+[00:28] NARRATOR: Rule 3. Nobody comes to the island at night. Nobody.
+[00:33] NARRATOR: Rule 4. There are 99 steps to the lamp. If you count 100, go back down.
+[00:40] NARRATOR: Rule 5 was scratched out. Hard.
+[00:44] NARRATOR: 99 steps.
+[00:47] NARRATOR: Count them. Harlan always did.
+[00:53] NARRATOR: Dusk. The light is on.
+[00:57] NARRATOR: You write it down. Like Harlan did. Every night.
+[01:02] NARRATOR: 3 o'clock.
+[01:05] RADIO (CH 16): Mayday! Mayday! Fishing vessel Marigold! We've lost our engine! We can't see your light!
+[01:11] NARRATOR: The light is on, and there is no boat out there.
+[01:16] RADIO: Keeper? Please answer. We have children on board.
+[01:28] NARRATOR: The call started at 3 o'clock. Do you answer?
+On-screen end card: "The call started at 3:00 AM. Do you answer?" [ANSWER] [STAY SILENT] — "Comment your choice · majority decides what happens next"
