@@ -29,11 +29,12 @@ export const StoneWall: React.FC<{ lx?: number; ly?: number; warm?: number; h?: 
 );
 
 // ── round porthole window with night + rain outside
-export const Porthole: React.FC<{ x: number; y: number; r: number }> = ({ x, y, r }) => {
+export const Porthole: React.FC<{ x: number; y: number; r: number; day?: boolean }> = ({ x, y, r, day }) => {
   const { t } = useT();
   return (
     <div style={{ position: "absolute", left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: "50%", overflow: "hidden",
-      border: `${r * 0.12}px solid #b08a4a`, boxShadow: `0 0 0 6px ${L}, inset 0 0 40px rgba(0,0,0,.8)`, background: "#0c1426" }}>
+      border: `${r * 0.12}px solid #b08a4a`, boxShadow: `0 0 0 6px ${L}, inset 0 0 40px rgba(0,0,0,${day ? 0.3 : 0.8})`, background: day ? "linear-gradient(180deg,#9fd0ff,#dff1ff)" : "#0c1426" }}>
+      {day ? <svg width={r * 2} height={r * 2}><rect y={r * 1.15} width={r * 2} height={r} fill="#3d7fb8" /><circle cx={r * 1.4} cy={r * 0.6} r={r * 0.22} fill="#fff6c8" /></svg> :
       <svg width={r * 2} height={r * 2}>
         <rect y={r * 1.1} width={r * 2} height={r} fill="#101b30" />
         {new Array(28).fill(0).map((_, i) => {
@@ -41,7 +42,7 @@ export const Porthole: React.FC<{ x: number; y: number; r: number }> = ({ x, y, 
           const xx = random(`px${i}`) * r * 2;
           return <line key={i} x1={xx} y1={yy} x2={xx - 4} y2={yy + 22} stroke="#9fb3d6" strokeWidth={1.5} opacity={0.5} />;
         })}
-      </svg>
+      </svg>}
       <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: r * 0.06, marginLeft: -r * 0.03, background: "#b08a4a" }} />
     </div>
   );
@@ -159,16 +160,16 @@ export const RulesSheet: React.FC<{ reveal: number[]; scribble: number }> = ({ r
 );
 
 // ── HUD (top), like the reference: night counter, big clock, place, two status chips
-export const NightHud: React.FC<{ time: string; ampm: string; ships?: number; red?: boolean }> = ({ time, ampm, ships = 0, red }) => (
+export const NightHud: React.FC<{ time: string; ampm: string; ships?: number; red?: boolean; label?: string; light?: string; lightOn?: boolean }> = ({ time, ampm, ships = 0, red, label = "شب ۱ از ۷", light = "فانوس: روشن", lightOn = true }) => (
   <div style={{ position: "absolute", top: 90, right: 70, direction: "rtl", textAlign: "right" }}>
-    <div style={{ fontFamily: FONT_NUM, fontSize: 26, color: "#ff5a4f" }}>● شب ۱ از ۷</div>
+    <div style={{ fontFamily: FONT_NUM, fontSize: 26, color: "#ff5a4f" }}>● {label}</div>
     <div style={{ fontFamily: FONT_NUM, fontSize: 104, color: red ? "#ff5a4f" : "#f4ead5", lineHeight: 1.05, direction: "ltr", textAlign: "right" }}>
       <span style={{ fontSize: 40, marginRight: 10 }}>{ampm}</span>{fa(time)}
     </div>
     <div style={{ fontFamily: FONT_TEXT, fontSize: 24, color: "rgba(244,234,213,.6)", marginTop: 2 }}>صخره‌ی خاکستری · فانوس دریایی</div>
     <div style={{ display: "flex", gap: 10, marginTop: 12, justifyContent: "flex-start" }}>
-      <div style={{ padding: "4px 14px", borderRadius: 8, border: "2px solid #3fbf7f", color: "#5dff9b", fontFamily: FONT_NUM, fontSize: 24 }}>✓ فانوس: روشن</div>
-      <div style={{ padding: "4px 14px", borderRadius: 8, border: "2px solid rgba(244,234,213,.5)", color: "#f4ead5", fontFamily: FONT_NUM, fontSize: 24 }}>نجات‌یافته: {fa(ships)}</div>
+      <div style={{ padding: "4px 14px", borderRadius: 8, border: `2px solid ${lightOn ? "#3fbf7f" : "rgba(244,234,213,.5)"}`, color: lightOn ? "#5dff9b" : "#f4ead5", fontFamily: FONT_NUM, fontSize: 24 }}>{lightOn ? "✓ " : ""}{light}</div>
+      <div style={{ padding: "4px 14px", borderRadius: 8, border: `2px solid ${ships > 0 ? "#3fbf7f" : "rgba(244,234,213,.5)"}`, color: ships > 0 ? "#5dff9b" : "#f4ead5", fontFamily: FONT_NUM, fontSize: 24 }}>{ships > 0 ? "✓ " : ""}نجات‌یافته: {fa(ships)}</div>
     </div>
   </div>
 );
