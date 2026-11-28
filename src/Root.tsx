@@ -5,6 +5,7 @@ import { Demo, demoSchema } from "./demo/Demo";
 import { Heist, heistSchema } from "./v01/Heist";
 import { HeroPreview, HeroSheet } from "./characters/HeroSheet";
 import { Part1, PART1_FRAMES, Part1Full, PART1_FULL_FRAMES } from "./v02/Part1";
+import { LighthousePart1, V03_FRAMES } from "./v03/Part1";
 
 // Every video = one <Composition>. Add yours below (import it, give it an id, size, fps and length).
 export const RemotionRoot: React.FC = () => (
@@ -20,6 +21,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="FA-Part1-Intro" component={Part1} width={1080} height={1920} fps={30} durationInFrames={PART1_FRAMES} />
     {/* intro + Day 1 (problem 1: the weight) */}
     <Composition id="FA-Part1" component={Part1Full} width={1080} height={1920} fps={30} durationInFrames={PART1_FULL_FRAMES} />
+    {/* v03 · the lighthouse (Persian remake of the new Part 1 reference) — first shots */}
+    <Composition id="FA-Lighthouse-P1" component={LighthousePart1} width={1080} height={1920} fps={30} durationInFrames={V03_FRAMES} />
     {/* main character drawn in code: sheet (still) + 6 s animated preview */}
     <Composition id="Hero-Sheet" component={HeroSheet} width={2200} height={1100} fps={30} durationInFrames={1} />
     <Composition id="Hero-Preview" component={HeroPreview} width={1080} height={1920} fps={30} durationInFrames={180} />
