@@ -25,7 +25,7 @@ const Bill: React.FC<{ x: number; y: number; r?: number; w?: number }> = ({ x, y
 // ═════════════ Scene A — motel room, four bags on the bed
 export const SceneRoom: React.FC = () => {
   const { t, f, fps } = useT();
-  const tTen = at("ده"), tIn = at("توی"), tFour = at("چهار\u00a0تا"), tBed = at("روی");
+  const tTen = at("ده"), tIn = at("توی"), tFour = at("چهارتا"), tBed = at("روی");
   const push = interpolate(t, [0, 6], [1.0, 1.05]);
   // character acting
   let expr: Expression = "neutral";
@@ -140,7 +140,7 @@ export const SceneRoom: React.FC = () => {
 export const SceneBlinds: React.FC = () => {
   const { t } = useT();
   const tNow = at("الان");
-  const tHard = at("قسمت");
+  const tHard = at("قسمتِ");
   const push = interpolate(t, [5.6, 9.4], [1.0, 1.1]);
   const sh = shake(t, tNow, 26, "now");
   const expr: Expression = t >= tNow ? "shocked" : "worried";
@@ -208,7 +208,7 @@ export const SceneBlinds: React.FC = () => {
 export const SceneLot: React.FC = () => {
   const { t, f } = useT();
   const t0 = at("چون");
-  const tTrail = at("رد");
+  const tTrail = at("رَد");
   const prog = interpolate(t, [t0 - 0.3, t0 + 2.9], [0, 1], clamp);
   const ease = 1 - (1 - prog) ** 1.6;
   const hx = interpolate(ease, [0, 1], [300, 560]);
@@ -258,12 +258,12 @@ export const SceneLot: React.FC = () => {
           <rect y={1150} width={1080} height={770} fill="url(#lot)" />
           {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${120 + i * 230} 1160 L${-60 + i * 300} 1920`} stroke="#d9d4c4" strokeWidth={10} opacity={0.35} />)}
           {/* neon sign */}
-          <rect x={900} y={300} width={22} height={860} fill="#2a2430" stroke={L} strokeWidth={5} />
-          <rect x={720} y={250} width={330} height={210} rx={16} fill="#18121c" stroke={L} strokeWidth={6} />
-          <text x={885} y={350} textAnchor="middle" fontFamily={FONT_LATIN} fontSize={84} fill="#ff4fa8"
-            style={{ filter: "drop-shadow(0 0 10px #ff4fa8) drop-shadow(0 0 28px #ff4fa8)" }} opacity={0.9 + 0.1 * Math.sin(f * 1.3)}>MOTEL</text>
-          <text x={885} y={420} textAnchor="middle" fontFamily={FONT_LATIN} fontSize={38} fill="#4df0ff" letterSpacing={6}
-            style={{ filter: "drop-shadow(0 0 10px #4df0ff)" }}>VACANCY</text>
+          <rect x={900} y={450} width={22} height={710} fill="#2a2430" stroke={L} strokeWidth={5} />
+          <rect x={720} y={380} width={330} height={210} rx={16} fill="#18121c" stroke={L} strokeWidth={6} />
+          <text x={885} y={480} textAnchor="middle" fontFamily={FONT_LATIN} fontSize={84} fill="#ff4fa8"
+            style={{ filter: "drop-shadow(0 0 10px #ff4fa8) drop-shadow(0 0 28px #ff4fa8)" }} opacity={0.9 + 0.1 * Math.sin(f * 1.3)}>Aza</text>
+          <text x={885} y={556} textAnchor="middle" fontFamily={FONT_LATIN} fontSize={48} fill="#4df0ff" letterSpacing={8}
+            style={{ filter: "drop-shadow(0 0 10px #4df0ff)" }}>HOTEL</text>
           {/* neon reflection on wet asphalt */}
           <rect x={790} y={1180} width={190} height={560} fill="#ff4fa8" opacity={0.12} style={{ filter: "blur(18px)" }} />
           {/* parked car */}

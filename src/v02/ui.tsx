@@ -21,10 +21,10 @@ const fa = (n: number) => n.toLocaleString("fa-IR").replace(/٬/g, ",");
 // ── HUD bar (like the reference): cash / bank / suspicion chips, with delta pills
 export type HudState = { cash: number; bank: number; sus: number; cashDelta?: { at: number; text: string }; susDelta?: { at: number; text: string } };
 const Chip: React.FC<{ label: string; value: string; color?: string; w: number }> = ({ label, value, color = "#fff", w }) => (
-  <div style={{ width: w, height: 84, borderRadius: 14, background: "rgba(14,12,18,.72)", border: "1.5px solid rgba(255,255,255,.08)",
-    padding: "10px 18px", direction: "rtl", boxShadow: "0 6px 18px rgba(0,0,0,.35)", backdropFilter: "blur(6px)" }}>
-    <div style={{ fontFamily: FONT_TEXT, fontSize: 19, color: "rgba(255,255,255,.55)", letterSpacing: 1 }}>{label}</div>
-    <div style={{ fontFamily: FONT_NUM, fontSize: 36, color, lineHeight: 1.15, direction: "ltr", textAlign: "right" }}>{value}</div>
+  <div style={{ width: w, height: 96, borderRadius: 16, background: "rgba(14,12,18,.72)", border: "1.5px solid rgba(255,255,255,.08)",
+    padding: "11px 20px", direction: "rtl", boxShadow: "0 6px 18px rgba(0,0,0,.35)", backdropFilter: "blur(6px)" }}>
+    <div style={{ fontFamily: FONT_TEXT, fontSize: 22, color: "rgba(255,255,255,.55)", letterSpacing: 1 }}>{label}</div>
+    <div style={{ fontFamily: FONT_NUM, fontSize: 42, color, lineHeight: 1.15, direction: "ltr", textAlign: "right" }}>{value}</div>
   </div>
 );
 const Pill: React.FC<{ text: string; bg: string; at: number }> = ({ text, bg, at: a }) => {
@@ -40,23 +40,27 @@ export const Hud: React.FC<HudState> = ({ cash, bank, sus, cashDelta, susDelta }
   const { t } = useT();
   const o = interpolate(t, [0, 0.25], [0, 1], clamp);
   return (
-    <div style={{ position: "absolute", top: 70, left: 60, right: 60, opacity: o, display: "flex", flexDirection: "row-reverse", gap: 14 }}>
+    <div style={{ position: "absolute", top: HUD_TOP, left: 0, right: 0, opacity: o, display: "flex", flexDirection: "row-reverse", justifyContent: "center", gap: 14 }}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-        <Chip label="نقد" value={`$${fa(Math.round(cash))}`} w={330} />
+        <Chip label="نقد" value={`$${fa(Math.round(cash))}`} w={370} />
         {cashDelta && <Pill text={cashDelta.text} bg="#22b866" at={cashDelta.at} />}
       </div>
-      <Chip label="بانک" value={`$${fa(bank)}`} w={230} />
+      <Chip label="بانک" value={`$${fa(bank)}`} w={255} />
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-        <Chip label="شک" value={`${fa(Math.round(sus))}٪`} color="#ff4f8b" w={190} />
+        <Chip label="شک" value={`${fa(Math.round(sus))}٪`} color="#ff4f8b" w={215} />
         {susDelta && <Pill text={susDelta.text} bg="#e8335f" at={susDelta.at} />}
       </div>
     </div>
   );
 };
 
-export const PartBadge: React.FC = () => (
-  <div style={{ position: "absolute", left: 60, top: 172, padding: "6px 16px", borderRadius: 10, background: "#ff3f86", color: "white",
-    fontFamily: FONT_LATIN, fontSize: 30, letterSpacing: 3, boxShadow: "0 4px 18px rgba(255,63,134,.45)" }}>PART 1</div>
+// HUD sits a bit lower than the reference (user request)
+export const HUD_TOP = 150;
+
+// Episode badge slot: top-left, just under the HUD (where "PART 1" used to be). Next episode shows "Day 1" here.
+export const DayBadge: React.FC<{ text: string }> = ({ text }) => (
+  <div style={{ position: "absolute", left: 60, top: HUD_TOP + 112, padding: "6px 16px", borderRadius: 10, background: "#ff3f86", color: "white",
+    fontFamily: FONT_LATIN, fontSize: 30, letterSpacing: 3, boxShadow: "0 4px 18px rgba(255,63,134,.45)" }}>{text}</div>
 );
 
 // ── captions: max 3 words, bottom, spoken word yellow / others cream (RTL)

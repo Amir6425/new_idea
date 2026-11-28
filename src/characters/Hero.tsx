@@ -2,7 +2,7 @@ import React from "react";
 
 // The story's main character ("you"), drawn entirely in SVG so every part can move:
 // eyes blink, brows/mouth change with the expression, arms rotate at shoulder and elbow, pupils look around.
-// Inspired by concept #1 (young Iranian man, olive bomber jacket, mustache, messy hair) — flat comic style.
+// Inspired by concept #1 (young Iranian man, olive bomber jacket, short hair, black cap) — flat comic style.
 
 export type Expression = "neutral" | "shocked" | "smug" | "worried" | "happy";
 
@@ -19,8 +19,8 @@ export const HERO_COLORS = {
   jeansShade: "#23262C",
   shoe: "#F1ECE0",
   sole: "#CFC6B4",
-  cap: "#D23A2F",
-  capShade: "#A92A22",
+  cap: "#222226",
+  capShade: "#111113",
 };
 
 type ArmPose = { shoulder: number; elbow: number }; // degrees; 0 = hanging straight down
@@ -84,12 +84,12 @@ export const HeroHead: React.FC<HeroProps> = ({ expression = "neutral", blink = 
       {/* short hair: sideburns + nape under the cap */}
       <path d="M144 112 L144 182 Q148 162 158 150 L160 112 Z" fill={C.hair} {...S} strokeWidth={4} />
       <path d="M258 112 L258 182 Q254 162 244 150 L242 112 Z" fill={C.hair} {...S} strokeWidth={4} />
-      {/* red baseball cap */}
+      {/* black baseball cap */}
       <path d="M142 120 Q140 60 201 54 Q262 60 260 120 Z" fill={C.cap} {...S} />
       <path d="M232 62 Q260 74 260 120 L238 120 Q240 86 232 62 Z" fill={C.capShade} opacity={0.8} />
       <path d="M201 56 L201 116 M170 64 Q162 88 164 116 M232 64 Q240 88 238 116" fill="none" stroke={C.capShade} strokeWidth={3} />
       <circle cx={201} cy={56} r={6} fill={C.capShade} {...S} strokeWidth={3} />
-      <path d="M154 96 Q176 88 198 90" fill="none" stroke="#e8675f" strokeWidth={5} strokeLinecap="round" opacity={0.7} />
+      <path d="M154 96 Q176 88 198 90" fill="none" stroke="#55555c" strokeWidth={5} strokeLinecap="round" opacity={0.7} />
       {/* brim */}
       <path d="M150 114 Q201 102 252 114 Q266 128 246 138 Q201 128 156 138 Q136 128 150 114 Z" fill={C.capShade} {...S} />
       <path d="M160 132 Q201 122 242 132" fill="none" stroke="#00000040" strokeWidth={4} />
@@ -109,8 +109,6 @@ export const HeroHead: React.FC<HeroProps> = ({ expression = "neutral", blink = 
       <rect x={208} y={136 + f.by} width={36} height={10} rx={5} fill={C.hair} transform={`rotate(${f.br} 226 ${141 + f.by})`} />
       {/* nose */}
       <path d="M204 158 Q200 186 192 198 Q200 206 212 200" fill="none" {...S} strokeWidth={4} />
-      {/* mustache */}
-      <path d="M182 216 Q201 204 220 216 Q214 223 201 219 Q189 223 182 216 Z" fill={C.hair} {...S} strokeWidth={3} />
       <Mouth kind={f.mouth} talk={talk} />
       {/* sweat */}
       {sweat > 0 && (
