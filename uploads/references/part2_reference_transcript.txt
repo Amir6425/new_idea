@@ -1,0 +1,21 @@
+Part 2 reference — full dialogue (Whisper large-v3, checked clip by clip and against on-screen captions)
+[00:00] NARRATOR: You chose to stay silent.
+[00:03] NARRATOR: At five past three, the radio switched on by itself.
+[00:10] NARRATOR: Then, nothing.
+[00:12] NARRATOR: At ten past four, a cargo ship passed the rocks, safely.
+[00:18] NARRATOR: At noon, the radio is safe.
+[00:21] NARRATOR: You asked Moss about the Marigold.
+[00:23] MOSS (over the radio): Marigold? Lost her engine in a storm. Drifted onto the rocks. All hands. Twelve years ago.
+[00:32] MOSS: Stick to Harlan's rules, kid.
+[00:36] NARRATOR: Harlan's journal.
+[00:37] NARRATOR: Thirty years of quiet.
+[00:39] NARRATOR: Then, the last page.
+[00:42] NARRATOR (reading the journal): She calls every night now. She knows things only she would know. Rule five is wrong. Tonight, I'll let her in.
+[00:53] NARRATOR: Dusk. The light is on.
+[00:59] NARRATOR: Night two, half past one.
+[01:02] NARRATOR: Someone knocks.
+[01:10] VOICE AT THE DOOR: Please. It's me. Let me in. I'm so cold.
+[01:20] VOICE AT THE DOOR: You know that cap. You wouldn't let an old man freeze, would you?
+[01:27] NARRATOR: Do you open the door?
+On-screen end card: "He's wearing Harlan's cap. Do you open the door?" [OPEN] [KEEP IT LOCKED] — "Comment your choice · majority decides what happens next"
+HUD: "DAY 2" 12:00 PM / "NIGHT 2/7" 1:30 AM, "LIGHT: OFF - DAYTIME" / "LIGHT: ON", "SHIPS SAVED: 1"
