@@ -9,6 +9,7 @@ export const SEGS = timing.segs as [number, number][];
 export const TOTAL = timing.total as number;
 // find a word's start time by text (n = occurrence)
 export const at = (w: string, n = 0) => CHUNKS.flat().filter((x) => x.w === w)[n].t;
+export const atIn = (words: Word[], w: string, n = 0) => words.filter((x) => x.w === w)[n].t;
 
 export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 export const useT = () => {
@@ -64,15 +65,15 @@ export const DayBadge: React.FC<{ text: string }> = ({ text }) => (
 );
 
 // ── captions: max 3 words, bottom, spoken word yellow / others cream (RTL)
-export const Captions: React.FC<{ y?: number; size?: number }> = ({ y = 1490, size = 64 }) => {
+export const Captions: React.FC<{ y?: number; size?: number; chunks?: Word[][] }> = ({ y = 1490, size = 64, chunks = CHUNKS }) => {
   const { t, f, fps } = useT();
-  const idx = CHUNKS.findIndex((c, i) => {
-    const next = CHUNKS[i + 1];
+  const idx = chunks.findIndex((c, i) => {
+    const next = chunks[i + 1];
     const stop = Math.min(next ? next[0].t - 0.04 : Infinity, c[c.length - 1].end + 0.5);
     return t >= c[0].t - 0.06 && t < stop;
   });
   if (idx < 0) return null;
-  const chunk = CHUNKS[idx];
+  const chunk = chunks[idx];
   const pop = spring({ frame: f - Math.round((chunk[0].t - 0.06) * fps), fps, config: { damping: 14, stiffness: 220 } });
   return (
     <div style={{ position: "absolute", left: 70, right: 70, top: y - size, height: size * 2, display: "flex", justifyContent: "center",

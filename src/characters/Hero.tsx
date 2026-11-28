@@ -32,6 +32,7 @@ export type HeroProps = {
   armR?: ArmPose;
   talk?: number; // 0…1 mouth opening while speaking
   sweat?: number; // 0…1 opacity of sweat drop
+  flush?: number; // 0…1 red face (straining)
   bag?: boolean; // duffel bag strap over shoulder
   carry?: boolean; // a duffel bag in each hand
   style?: React.CSSProperties;
@@ -62,7 +63,7 @@ const Mouth: React.FC<{ kind: string; talk: number }> = ({ kind, talk }) => {
   return <path d="M188 232 Q201 234 214 231" fill="none" {...S} strokeWidth={4.5} />;
 };
 
-export const HeroHead: React.FC<HeroProps> = ({ expression = "neutral", blink = 0, look = { x: 0, y: 0 }, talk = 0, sweat = 0 }) => {
+export const HeroHead: React.FC<HeroProps> = ({ expression = "neutral", blink = 0, look = { x: 0, y: 0 }, talk = 0, sweat = 0, flush = 0 }) => {
   const f = FACES[expression];
   const ry = Math.max(0.6, f.eye * (1 - blink));
   const px = look.x * 5;
@@ -78,6 +79,9 @@ export const HeroHead: React.FC<HeroProps> = ({ expression = "neutral", blink = 
       <path d="M146 130 Q146 78 200 76 Q256 78 256 132 L256 178 Q256 232 222 256 Q200 270 178 256 Q144 232 144 178 Z" fill={C.skin} {...S} />
       {/* face shade (right side) */}
       <path d="M232 92 Q256 104 256 140 L256 178 Q256 230 222 256 Q238 220 240 178 Q242 130 232 92 Z" fill={C.skinShade} opacity={0.75} />
+      {flush > 0 && (
+        <path d="M146 130 Q146 78 200 76 Q256 78 256 132 L256 178 Q256 232 222 256 Q200 270 178 256 Q144 232 144 178 Z" fill="#e0342c" opacity={0.42 * flush} />
+      )}
       {/* stubble */}
       <path d="M150 192 Q152 238 180 256 Q200 268 222 256 Q250 238 252 192 Q246 226 226 240 Q200 250 176 240 Q156 226 150 192 Z" fill="#000" opacity={0.16} />
       <path d="M180 214 Q201 206 222 214 L222 246 Q201 256 180 246 Z" fill="#000" opacity={0.1} />

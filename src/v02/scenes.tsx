@@ -22,7 +22,63 @@ const Bill: React.FC<{ x: number; y: number; r?: number; w?: number }> = ({ x, y
   </g>
 );
 
-// ═════════════ Scene A — motel room, four bags on the bed
+
+// The hotel room's walls, door, window, AC, dresser, TV and lamp — shared by every room shot so it always looks the same.
+export const RoomWalls: React.FC = () => (
+  <>
+          <defs>
+      <pattern id="panel" width="64" height="40" patternUnits="userSpaceOnUse">
+        <rect width="64" height="40" fill="#5b3a29" />
+        <rect width="3" height="40" fill="#3a2419" />
+        <rect x="30" width="1.5" height="40" fill="#6a4632" />
+      </pattern>
+      <pattern id="carpet" width="22" height="22" patternUnits="userSpaceOnUse">
+        <rect width="22" height="22" fill="#4a3226" />
+        <circle cx="5" cy="6" r="1.6" fill="#5c4031" /><circle cx="15" cy="16" r="1.3" fill="#3c281e" />
+      </pattern>
+      <pattern id="floral" width="70" height="60" patternUnits="userSpaceOnUse">
+        <rect width="70" height="60" fill="#c7a777" />
+        <circle cx="16" cy="16" r="9" fill="#c9686a" /><circle cx="16" cy="16" r="3.5" fill="#f1d38d" />
+        <circle cx="50" cy="42" r="8" fill="#7f9c7a" /><circle cx="50" cy="42" r="3" fill="#e6c27c" />
+        <path d="M28 30 q8 -8 14 0" stroke="#6d8a5f" strokeWidth="3" fill="none" />
+      </pattern>
+      <radialGradient id="pinkGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stopColor="#ff4fb0" stopOpacity="0.75" /><stop offset="1" stopColor="#ff4fb0" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stopColor="#ffc46b" stopOpacity="0.8" /><stop offset="1" stopColor="#ffc46b" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+    {/* wall + floor */}
+    <rect width={1080} height={1190} fill="url(#panel)" />
+    <rect y={1170} width={1080} height={26} fill="#2c1a12" />
+    <rect y={1190} width={1080} height={730} fill="url(#carpet)" />
+    {/* door */}
+    <rect x={40} y={380} width={240} height={800} fill="#6b4630" stroke={L} strokeWidth={6} />
+    <rect x={70} y={420} width={180} height={300} fill="none" stroke="#4b2f20" strokeWidth={6} />
+    <rect x={70} y={760} width={180} height={370} fill="none" stroke="#4b2f20" strokeWidth={6} />
+    <circle cx={248} cy={800} r={11} fill="#c9a650" stroke={L} strokeWidth={4} />
+    <rect x={130} y={455} width={60} height={34} rx={4} fill="#c9a650" />
+    <text x={160} y={482} textAnchor="middle" fontFamily={FONT_LATIN} fontSize={26} fill="#3a2419">14</text>
+    {/* window with pink neon through blinds */}
+    <ellipse cx={520} cy={520} rx={420} ry={330} fill="url(#pinkGlow)" />
+    <rect x={340} y={330} width={360} height={380} fill="#ff6cc0" stroke="#2a1810" strokeWidth={14} />
+    {new Array(14).fill(0).map((_, i) => (
+      <rect key={i} x={347} y={338 + i * 26.5} width={346} height={15} fill="#b8337e" opacity={0.9} />
+    ))}
+    {/* AC unit */}
+    <rect x={410} y={740} width={220} height={100} rx={6} fill="#d8cfbd" stroke={L} strokeWidth={5} />
+    {new Array(9).fill(0).map((_, i) => <rect key={i} x={425 + i * 22} y={755} width={10} height={70} fill="#b7ad99" />)}
+    {/* dresser + TV + lamp (right) */}
+    <rect x={790} y={900} width={290} height={280} fill="#6a4430" stroke={L} strokeWidth={6} />
+    <rect x={810} y={930} width={250} height={100} fill="none" stroke="#4b2f20" strokeWidth={5} />
+    <rect x={830} y={720} width={200} height={180} rx={16} fill="#2c2a2a" stroke={L} strokeWidth={6} />
+    <rect x={850} y={738} width={160} height={130} rx={10} fill="#5c6a6a" />
+    <ellipse cx={760} cy={850} rx={260} ry={200} fill="url(#lampGlow)" />
+  </>
+);
+
+// ═════════════ Scene A — hotel room, four bags on the bed
 export const SceneRoom: React.FC = () => {
   const { t, f, fps } = useT();
   const tTen = at("ده"), tIn = at("توی"), tFour = at("چهارتا"), tBed = at("روی");
@@ -41,55 +97,7 @@ export const SceneRoom: React.FC = () => {
     <AbsoluteFill style={{ background: "#2a1a14", overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: "40% 55%" }}>
         <svg width={1080} height={1920} viewBox="0 0 1080 1920">
-          <defs>
-            <pattern id="panel" width="64" height="40" patternUnits="userSpaceOnUse">
-              <rect width="64" height="40" fill="#5b3a29" />
-              <rect width="3" height="40" fill="#3a2419" />
-              <rect x="30" width="1.5" height="40" fill="#6a4632" />
-            </pattern>
-            <pattern id="carpet" width="22" height="22" patternUnits="userSpaceOnUse">
-              <rect width="22" height="22" fill="#4a3226" />
-              <circle cx="5" cy="6" r="1.6" fill="#5c4031" /><circle cx="15" cy="16" r="1.3" fill="#3c281e" />
-            </pattern>
-            <pattern id="floral" width="70" height="60" patternUnits="userSpaceOnUse">
-              <rect width="70" height="60" fill="#c7a777" />
-              <circle cx="16" cy="16" r="9" fill="#c9686a" /><circle cx="16" cy="16" r="3.5" fill="#f1d38d" />
-              <circle cx="50" cy="42" r="8" fill="#7f9c7a" /><circle cx="50" cy="42" r="3" fill="#e6c27c" />
-              <path d="M28 30 q8 -8 14 0" stroke="#6d8a5f" strokeWidth="3" fill="none" />
-            </pattern>
-            <radialGradient id="pinkGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0" stopColor="#ff4fb0" stopOpacity="0.75" /><stop offset="1" stopColor="#ff4fb0" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0" stopColor="#ffc46b" stopOpacity="0.8" /><stop offset="1" stopColor="#ffc46b" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          {/* wall + floor */}
-          <rect width={1080} height={1190} fill="url(#panel)" />
-          <rect y={1170} width={1080} height={26} fill="#2c1a12" />
-          <rect y={1190} width={1080} height={730} fill="url(#carpet)" />
-          {/* door */}
-          <rect x={40} y={380} width={240} height={800} fill="#6b4630" stroke={L} strokeWidth={6} />
-          <rect x={70} y={420} width={180} height={300} fill="none" stroke="#4b2f20" strokeWidth={6} />
-          <rect x={70} y={760} width={180} height={370} fill="none" stroke="#4b2f20" strokeWidth={6} />
-          <circle cx={248} cy={800} r={11} fill="#c9a650" stroke={L} strokeWidth={4} />
-          <rect x={130} y={455} width={60} height={34} rx={4} fill="#c9a650" />
-          <text x={160} y={482} textAnchor="middle" fontFamily={FONT_LATIN} fontSize={26} fill="#3a2419">14</text>
-          {/* window with pink neon through blinds */}
-          <ellipse cx={520} cy={520} rx={420} ry={330} fill="url(#pinkGlow)" />
-          <rect x={340} y={330} width={360} height={380} fill="#ff6cc0" stroke="#2a1810" strokeWidth={14} />
-          {new Array(14).fill(0).map((_, i) => (
-            <rect key={i} x={347} y={338 + i * 26.5} width={346} height={15} fill="#b8337e" opacity={0.9} />
-          ))}
-          {/* AC unit */}
-          <rect x={410} y={740} width={220} height={100} rx={6} fill="#d8cfbd" stroke={L} strokeWidth={5} />
-          {new Array(9).fill(0).map((_, i) => <rect key={i} x={425 + i * 22} y={755} width={10} height={70} fill="#b7ad99" />)}
-          {/* dresser + TV + lamp (right) */}
-          <rect x={790} y={900} width={290} height={280} fill="#6a4430" stroke={L} strokeWidth={6} />
-          <rect x={810} y={930} width={250} height={100} fill="none" stroke="#4b2f20" strokeWidth={5} />
-          <rect x={830} y={720} width={200} height={180} rx={16} fill="#2c2a2a" stroke={L} strokeWidth={6} />
-          <rect x={850} y={738} width={160} height={130} rx={10} fill="#5c6a6a" />
-          <ellipse cx={760} cy={850} rx={260} ry={200} fill="url(#lampGlow)" />
+          <RoomWalls />
           <g transform="translate(-10 -250) scale(1.16)">
           {/* bed: headboard, side, top (floral), pillows */}
           <rect x={20} y={1060} width={70} height={420} rx={14} fill="#5a3522" stroke={L} strokeWidth={6} />
