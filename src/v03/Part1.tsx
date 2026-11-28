@@ -5,6 +5,7 @@ import { Hero } from "../characters/Hero";
 import { atIn, Captions, clamp, Grain, useT, Vignette, Word } from "../v02/ui";
 import { Beam, Boat, DockPlanks, L, Lighthouse, Rain, Sea, Sky } from "./world";
 import timing from "./timing.json";
+import { B_TOTAL, LighthousePartB } from "./PartB";
 
 // v03 · the lighthouse — Persian remake of the "new Part 1 reference", first shots (until "…غیبش زد").
 // Shot list follows the reference: wide lighthouse in rain → dock + boat leaving (boatman shouts) → the tower door.
@@ -202,6 +203,21 @@ export const LighthousePart1: React.FC = () => {
         <Sequence key={i} from={s(CUT2 + 0.05 + i * 0.4)}><Audio src={staticFile("sfx/step.wav")} volume={0.35} /></Sequence>
       ))}
       <Sequence from={s(at("غیبش") - 0.05)}><Audio src={staticFile("sfx/creak.wav")} volume={0.5} /></Sequence>
+    </AbsoluteFill>
+  );
+};
+
+// Whole episode 1: part A (outside → the door) + part B (inside → the poll). B starts half a second after A's last word.
+export const B_START = SEGS[SEGS.length - 1][1] + 0.5;
+export const FULL_FRAMES = Math.ceil((B_START + B_TOTAL) * 30);
+export const LighthouseFull: React.FC = () => {
+  const { fps } = useVideoConfig();
+  const { t } = useT();
+  const fade = interpolate(t, [B_START - 0.05, B_START + 0.3], [0, 1], clamp);
+  return (
+    <AbsoluteFill style={{ background: "black" }}>
+      <Sequence durationInFrames={V03_FRAMES}><LighthousePart1 /></Sequence>
+      <Sequence from={Math.round(B_START * fps)}><AbsoluteFill style={{ opacity: fade }}><LighthousePartB /></AbsoluteFill></Sequence>
     </AbsoluteFill>
   );
 };
