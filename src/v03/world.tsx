@@ -91,22 +91,13 @@ export const Sea: React.FC<{ horizon: number; glitterX?: number }> = ({ horizon,
 };
 
 // ── the lighthouse (new design): whitewashed stone tower, teal band, iron gallery, glowing lantern, copper-green dome,
-//    small stone keeper's cottage, on a wet rocky island. Origin = tower base centre. Height ≈ 760.
+//    on a wet rocky island. Origin = tower base centre. Height ≈ 760.
 export const Lighthouse: React.FC<{ glow?: number }> = ({ glow = 1 }) => (
   <g>
     {/* rocks */}
     <path d="M-330 40 Q-300 -20 -220 -10 Q-170 -40 -100 -20 Q-20 -46 60 -24 Q140 -40 210 -14 Q300 -24 340 30 Q320 70 0 80 Q-300 74 -330 40 Z" fill="#20242c" stroke={L} strokeWidth={4} />
     <path d="M-250 -6 Q-200 -26 -140 -14 M30 -30 Q90 -38 150 -20 M200 -12 Q260 -18 300 10" stroke="#3a404c" strokeWidth={5} fill="none" strokeLinecap="round" />
     <path d="M-320 50 Q-160 66 0 62 Q170 66 330 44" stroke="#c7d3e8" strokeWidth={4} fill="none" opacity={0.5} strokeDasharray="20 14" />
-    {/* keeper's cottage */}
-    <g transform="translate(-210 -10)">
-      <rect x={-70} y={-110} width={150} height={110} fill="#b9b2a2" stroke={L} strokeWidth={4} />
-      <path d="M-82 -108 L5 -175 L92 -108 Z" fill="#7a3b2e" stroke={L} strokeWidth={4} />
-      <rect x={40} y={-190} width={20} height={44} fill="#8e877a" stroke={L} strokeWidth={3} />
-      <rect x={-46} y={-78} width={38} height={36} fill="#ffcf7a" stroke={L} strokeWidth={3} opacity={0.9} />
-      <path d="M-27 -78 L-27 -42 M-46 -60 L-8 -60" stroke={L} strokeWidth={2.5} />
-      <rect x={18} y={-62} width={34} height={62} fill="#4b3324" stroke={L} strokeWidth={3} />
-    </g>
     {/* tower */}
     <defs>
       <linearGradient id="towerG" x1="0" y1="0" x2="1" y2="0">
