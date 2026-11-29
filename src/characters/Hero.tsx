@@ -35,6 +35,7 @@ export type HeroProps = {
   flush?: number; // 0…1 red face (straining)
   bag?: boolean; // duffel bag strap over shoulder
   carry?: boolean; // a duffel bag in each hand
+  step?: number; // −1…1 leg lift (walking / climbing)
   style?: React.CSSProperties;
   width?: number;
   headOnly?: boolean;
@@ -158,7 +159,7 @@ const Arm: React.FC<{ x: number; y: number; pose: ArmPose; side: 1 | -1; carry?:
 );
 
 export const Hero: React.FC<HeroProps> = (props) => {
-  const { armL = { shoulder: 10, elbow: 0 }, armR = { shoulder: 10, elbow: 0 }, bag = false, carry = false, width = 400, style, headOnly } = props;
+  const { armL = { shoulder: 10, elbow: 0 }, armR = { shoulder: 10, elbow: 0 }, bag = false, carry = false, width = 400, style, headOnly, step = 0 } = props;
   if (headOnly)
     return (
       <svg viewBox="110 20 190 260" width={width} style={style}>
@@ -172,16 +173,22 @@ export const Hero: React.FC<HeroProps> = (props) => {
           <circle cx="3.5" cy="3.5" r="1.4" fill="#000" opacity="0.35" />
         </pattern>
       </defs>
-      {/* legs */}
-      <path d="M126 548 L116 836 L194 836 L200 566 Z" fill={C.jeans} {...S} />
-      <path d="M200 566 L206 836 L284 836 L276 548 Z" fill={C.jeans} {...S} />
-      <path d="M248 560 L258 834 L284 836 L276 548 Z" fill={C.jeansShade} />
-      <path d="M158 600 L154 820 M240 600 L246 820" stroke="#3b4048" strokeWidth={3} />
-      {/* shoes */}
-      <path d="M100 826 Q88 898 118 904 L200 904 Q210 860 196 826 Z" fill={C.shoe} {...S} />
-      <path d="M204 826 Q190 860 200 904 L282 904 Q312 898 300 826 Z" fill={C.shoe} {...S} />
-      <path d="M94 888 L202 888 M198 888 L306 888" stroke={C.sole} strokeWidth={10} />
-      <path d="M124 846 L172 862 M228 862 L276 846" stroke="#2c3e50" strokeWidth={7} strokeLinecap="round" />
+      {/* legs (step: −1…1 lifts the right / left leg — walking, climbing stairs) */}
+      <g transform={`translate(0 ${-Math.max(0, step) * 70}) scale(1 ${1 - Math.max(0, step) * 0.08})`} style={{ transformOrigin: "160px 548px" }}>
+        <path d="M126 548 L116 836 L194 836 L200 566 Z" fill={C.jeans} {...S} />
+        <path d="M158 600 L154 820" stroke="#3b4048" strokeWidth={3} />
+        <path d="M100 826 Q88 898 118 904 L200 904 Q210 860 196 826 Z" fill={C.shoe} {...S} />
+        <path d="M94 888 L202 888" stroke={C.sole} strokeWidth={10} />
+        <path d="M124 846 L172 862" stroke="#2c3e50" strokeWidth={7} strokeLinecap="round" />
+      </g>
+      <g transform={`translate(0 ${-Math.max(0, -step) * 70}) scale(1 ${1 - Math.max(0, -step) * 0.08})`} style={{ transformOrigin: "240px 548px" }}>
+        <path d="M200 566 L206 836 L284 836 L276 548 Z" fill={C.jeans} {...S} />
+        <path d="M248 560 L258 834 L284 836 L276 548 Z" fill={C.jeansShade} />
+        <path d="M240 600 L246 820" stroke="#3b4048" strokeWidth={3} />
+        <path d="M204 826 Q190 860 200 904 L282 904 Q312 898 300 826 Z" fill={C.shoe} {...S} />
+        <path d="M198 888 L306 888" stroke={C.sole} strokeWidth={10} />
+        <path d="M228 862 L276 846" stroke="#2c3e50" strokeWidth={7} strokeLinecap="round" />
+      </g>
       {/* arm behind (character's left = viewer right) */}
       <Arm x={274} y={314} pose={armR} side={-1} carry={carry} />
       {/* torso: t-shirt + jacket */}

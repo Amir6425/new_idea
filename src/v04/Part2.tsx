@@ -24,7 +24,7 @@ const g = (n: string) => GROUPS.find((x) => x.name === n)!;
 const at = (w: string, n = 0) => WORDS.filter((x) => x.w === w)[n].t;
 const cutAfter = (n: string) => {
   const i = GROUPS.findIndex((x) => x.name === n);
-  return (GROUPS[i].t1 + GROUPS[i + 1].t0) / 2;
+  return Math.min(GROUPS[i].t1 + 0.55, GROUPS[i + 1].t0 - 0.15);
 };
 const blinkAt = (t: number, times: number[]) => Math.max(0, ...times.map((b) => interpolate(t, [b, b + 0.06, b + 0.14], [0, 1, 0], clamp)));
 
@@ -104,7 +104,7 @@ const ShotShip: React.FC = () => {
 // ── Ahmad's portrait on the wall (zoom variant for "this cap")
 const ShotPortrait: React.FC<{ from: number; zoomCap?: boolean }> = ({ from, zoomCap }) => {
   const { t } = useT();
-  const z = interpolate(t, [from, from + 2.4], [1, zoomCap ? 1.9 : 1.12], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  const z = interpolate(t, [from, from + 3.2], [1, zoomCap ? 1.9 : 1.12], { ...clamp, easing: Easing.inOut(Easing.quad) });
   return (
     <AbsoluteFill style={{ background: "#141217", overflow: "hidden" }}>
       <StoneWall lx={540} ly={800} warm={0.9} />
@@ -128,7 +128,7 @@ const ShotJournal: React.FC = () => {
     { year: "۱۳۷۳", lines: [{ text: "۳ اسفند. آرام." }, { text: "۴ اسفند. آرام." }, { text: "۵ اسفند. مه. آرام." }, { text: "۶ اسفند. آرام." }], k: fill(j.t0 + 0.2, 4, 1.2) },
     { year: "۱۳۹۸", lines: [{ text: "۲ دی. آرام." }, { text: "۳ دی. آرام." }, { text: "۴ دی. آرام." }, { text: "۵ دی. آرام." }], k: fill(p2, 4, 1.0) },
     {
-      year: "۱۴۰۳",
+      year: "۱۴۰۵",
       lines: [{ text: "آرام." }, { text: "آرام." }, { text: "دوباره زنگ زد." }, { text: "چیزهایی می‌دونه که" }, { text: "فقط خودش می‌دونه." },
         { text: "قانون پنجم اشتباهه.", red: true }, { text: "امشب، اجازه میدم بیاد داخل.", red: true }],
       k: [...fill(p3, 2, 0.5), lineAt("حالا", 1.0), lineAt("چیزهایی", 1.0), interpolate(t, [at("چیزهایی") + 1.0, at("چیزهایی") + 2.0], [0, 1], clamp),
@@ -147,29 +147,72 @@ const ShotJournal: React.FC = () => {
   );
 };
 
-// ── stairs (short climb before dusk) — same staircase look as part 1
+// ── stairs: he climbs step by step (feet on the treads, legs alternate), camera follows
+const STEP_W = 84, STEP_H = 58, N_STEPS = 30, Y0 = 2600;
 const ShotStairs: React.FC<{ from: number; to: number }> = ({ from, to }) => {
-  const { t, f } = useT();
-  const k = interpolate(t, [from, to], [0, 1], clamp);
-  const hx = interpolate(k, [0, 1], [360, 760]), hy = interpolate(k, [0, 1], [920, 560]);
+  const { t } = useT();
+  const per = 0.42;
+  const sc = Math.max(0, (t - from) / per);
+  const i = Math.floor(sc), p = sc - i;
+  const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  const pos = 10 + i + ease; // step index under his feet
+  const fx = pos * STEP_W + STEP_W / 2, fy = Y0 - pos * STEP_H - Math.sin(p * Math.PI) * 14;
+  const camX = 520 - fx, camY = 1330 - (Y0 - pos * STEP_H);
+  const hw = 230, feet = ((904 + 90) * hw) / 400;
+  const swing = Math.sin(p * Math.PI) * (i % 2 === 0 ? 1 : -1);
+  void to;
   return (
     <AbsoluteFill style={{ background: "#121117", overflow: "hidden" }}>
-      <StoneWall lx={760} ly={700} warm={0.7} />
-      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        {new Array(16).fill(0).map((_, i) => {
-          const x = -40 + i * 75, y = 1300 - i * 70;
-          return <g key={i}><rect x={x} y={y} width={120} height={70} fill="#5a5046" stroke={L} strokeWidth={4} /><rect x={x} y={y} width={120} height={12} fill="#7a6e60" /></g>;
-        })}
-        <path d="M0 1200 L1080 190" stroke="#2a2a2e" strokeWidth={10} />
-        <rect x={900} y={60} width={150} height={240} rx={10} fill="#5a3a22" stroke={L} strokeWidth={6} />
-      </svg>
-      <div style={{ position: "absolute", left: hx, top: hy - Math.abs(Math.sin(f * 0.5)) * 12 }}>
-        <Hero width={190} look={{ x: 1, y: -0.4 }} armL={{ shoulder: 14 + Math.sin(f * 0.5) * 8, elbow: 0 }} armR={{ shoulder: 14 - Math.sin(f * 0.5) * 8, elbow: 0 }} />
+      <div style={{ position: "absolute", left: camX * 0.35 - 200, top: camY * 0.35 - 400, width: 1600, height: 3000 }}>
+        <svg width={1600} height={3000}><StoneWallPattern /></svg>
+      </div>
+      <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 40%, rgba(255,190,110,.22), transparent 60%)" }} />
+      <div style={{ position: "absolute", left: camX, top: camY }}>
+        <svg width={STEP_W * N_STEPS + 400} height={Y0 + 200} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+          {/* wall lamps along the stairs */}
+          {[8, 14, 20, 26].map((k) => (
+            <g key={k}>
+              <circle cx={k * STEP_W} cy={Y0 - k * STEP_H - 520} r={120} fill="#ffc878" opacity={0.18} />
+              <rect x={k * STEP_W - 16} y={Y0 - k * STEP_H - 560} width={32} height={50} rx={6} fill="#ffe2a0" stroke={L} strokeWidth={4} />
+            </g>
+          ))}
+          {/* stone treads */}
+          {new Array(N_STEPS).fill(0).map((_, k) => {
+            const x = k * STEP_W, y = Y0 - k * STEP_H;
+            return (
+              <g key={k}>
+                <rect x={x} y={y} width={STEP_W + 2} height={STEP_H * (k + 1) + 200} fill="#4d443b" />
+                <rect x={x} y={y} width={STEP_W + 2} height={14} fill="#7a6e60" stroke={L} strokeWidth={3} />
+                <line x1={x} y1={y} x2={x} y2={y + STEP_H} stroke={L} strokeWidth={3} />
+              </g>
+            );
+          })}
+          {/* iron handrail */}
+          <line x1={0} y1={Y0 - 300} x2={N_STEPS * STEP_W} y2={Y0 - N_STEPS * STEP_H - 300} stroke="#24242a" strokeWidth={12} strokeLinecap="round" />
+          {new Array(N_STEPS / 2).fill(0).map((_, k) => (
+            <line key={k} x1={k * 2 * STEP_W + 40} y1={Y0 - k * 2 * STEP_H - 300 - 40 * 0.69} x2={k * 2 * STEP_W + 40} y2={Y0 - k * 2 * STEP_H} stroke="#24242a" strokeWidth={6} />
+          ))}
+          {/* the lantern-room door at the top */}
+          <rect x={20 * STEP_W} y={Y0 - 20 * STEP_H - 300} width={150} height={300} rx={10} fill="#5a3a22" stroke={L} strokeWidth={6} />
+          <rect x={20 * STEP_W + 25} y={Y0 - 20 * STEP_H - 270} width={60} height={50} fill="#ffcf7a" stroke={L} strokeWidth={4} opacity={0.9} />
+        </svg>
+        <div style={{ position: "absolute", left: fx - hw / 2, top: fy - feet }}>
+          <Hero width={hw} look={{ x: 1, y: -0.5 }} step={swing}
+            armL={{ shoulder: 12 - swing * 12, elbow: 0 }} armR={{ shoulder: 12 + swing * 12, elbow: 0 }} />
+        </div>
       </div>
       <Vignette s={0.75} />
     </AbsoluteFill>
   );
 };
+const StoneWallPattern: React.FC = () => (
+  <>
+    <rect width={1600} height={3000} fill="#1a171c" />
+    {new Array(43).fill(0).map((_, r) => new Array(10).fill(0).map((__, c) => (
+      <rect key={`${r}-${c}`} x={c * 170 - (r % 2) * 85 + 3} y={r * 70 + 3} width={164} height={64} rx={8} fill="#4a3d33" opacity={0.6 + random(`sp${r}-${c}`) * 0.3} />
+    )))}
+  </>
+);
 
 // ── lantern room: lens lights up (same lens as part 1)
 const ShotLens: React.FC = () => {
@@ -269,7 +312,7 @@ const ShotDoor: React.FC<{ knocks: number[]; walkFrom?: number; showFace?: numbe
 // close-up of the porthole: the face outside
 const ShotFace: React.FC<{ from: number }> = ({ from }) => {
   const { t } = useT();
-  const z = interpolate(t, [from, from + 1.4], [1.0, 1.15], clamp);
+  const z = interpolate(t, [from, from + 2.8], [1.0, 1.35], { ...clamp, easing: Easing.inOut(Easing.quad) });
   return (
     <AbsoluteFill style={{ background: "#08090d", overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `scale(${z})` }}>
@@ -354,12 +397,12 @@ export const LighthousePart2: React.FC = () => {
   const lvW = useLevel("w"), lvB = useLevel("b");
   const C = {
     a: cutAfter("silent"), b: cutAfter("woman"), c: cutAfter("nothing"), d: cutAfter("ship"), e: cutAfter("noon"), f: cutAfter("moss"), gg: cutAfter("kid"),
-    h: cutAfter("lastpage"), i: g("dusk").t0 - 0.15, j: cutAfter("dusk"), k: cutAfter("night2"), l: cutAfter("knock"), m: g("cap").t0 - 0.1, n: cutAfter("cap"), o: cutAfter("freeze"),
+    h: cutAfter("lastpage"), i: g("dusk").t0 - 0.15, j: cutAfter("dusk"), k: cutAfter("night2"), l: cutAfter("knock"), m: g("cap").t0 - 0.15, n: Math.min(g("cap").t1 + 1.4, g("freeze").t0 - 0.15), o: cutAfter("freeze"),
   };
   const knockT = g("knock").t1 + 0.15;
   const knocks = [knockT, knockT + 0.38, knockT + 0.76];
   const radioOnT = at("روشن");
-  const faceT = g("door").t1 + 0.3;
+  const faceT = g("door").t1 + 0.4;
   // HUD state per section
   const hud = t < C.c ? { label: "شب ۱ از ۷", time: "3:05", ampm: "ق.ظ", light: "فانوس: روشن", on: true, ships: 0 }
     : t < C.d ? { label: "شب ۱ از ۷", time: "4:10", ampm: "ق.ظ", light: "فانوس: روشن", on: true, ships: 1 }
@@ -397,23 +440,27 @@ export const LighthousePart2: React.FC = () => {
       <Captions chunks={CHUNKS} y={t >= C.o ? 1420 : 1490} />
 
       <Audio src={staticFile("voice/v04_part2.wav")} />
-      <Audio src={staticFile("sfx/rain.wav")} volume={(fr) => { const tt = fr / fps; return tt > C.c && tt < C.d ? 0.22 : tt > C.d && tt < C.gg ? 0.0 : 0.06; }} loop />
-      <Audio src={staticFile("sfx/drone.wav")} volume={0.18} loop />
+      <Audio src={staticFile("sfx/rain.wav")} loop volume={(fr) => {
+        const tt = fr / fps;
+        const win = interpolate(tt, [C.c - 0.4, C.c + 0.4, C.d - 0.4, C.d + 0.4], [0, 1, 1, 0], clamp); // window shot: rain louder
+        const day = interpolate(tt, [C.d - 0.4, C.d + 0.4, C.gg - 0.4, C.gg + 0.4], [0, 1, 1, 0], clamp); // daytime: quiet
+        return 0.07 + 0.08 * win - 0.05 * day;
+      }} />
+      <Audio src={staticFile("sfx/drone2.wav")} volume={0.12} loop />
       <Sequence from={s(radioOnT - 0.05)}><Audio src={staticFile("sfx/squelch.wav")} volume={0.6} /></Sequence>
       {GROUPS.filter((x) => x.sp === "w" || x.sp === "b").map((x, i) => (
         <React.Fragment key={i}>
           <Sequence from={s(x.t0 - 0.15)}><Audio src={staticFile("sfx/squelch.wav")} volume={0.45} /></Sequence>
-          <Sequence from={s(x.t0 - 0.1)} durationInFrames={s(x.t1 - x.t0 + 0.3)}><Audio src={staticFile("sfx/static.wav")} volume={0.1} /></Sequence>
+          <Sequence from={s(x.t0 - 0.1)} durationInFrames={s(x.t1 - x.t0 + 0.3)}><Audio src={staticFile("sfx/static2.wav")} volume={0.08} /></Sequence>
           <Sequence from={s(x.t1 + 0.1)}><Audio src={staticFile("sfx/squelch.wav")} volume={0.35} /></Sequence>
         </React.Fragment>
       ))}
-      <Sequence from={s(C.c)}><Audio src={staticFile("sfx/waves.wav")} volume={0.25} /></Sequence>
       <Sequence from={s(g("journal").t0 - 0.3)}><Audio src={staticFile("sfx/pen.wav")} volume={0.25} /></Sequence>
-      {[0, 1, 2, 3].map((i) => <Sequence key={i} from={s(C.h + 0.1 + i * 0.45)}><Audio src={staticFile("sfx/step.wav")} volume={0.3} /></Sequence>)}
+      {new Array(9).fill(0).map((_, i) => <Sequence key={i} from={s(C.h + 0.21 + i * 0.42)}><Audio src={staticFile("sfx/step.wav")} volume={0.25} /></Sequence>)}
       <Sequence from={s(at("غروب،"))}><Audio src={staticFile("sfx/switch_clunk.wav")} volume={0.7} /></Sequence>
       <Sequence from={s(knockT)}><Audio src={staticFile("sfx/knock3.wav")} volume={0.9} /></Sequence>
       {[0, 1, 2, 3].map((i) => <Sequence key={i} from={s(C.l + i * 0.45)}><Audio src={staticFile("sfx/step.wav")} volume={0.3} /></Sequence>)}
-      <Sequence from={s(C.l)}><Audio src={staticFile("sfx/wind.wav")} volume={0.35} /></Sequence>
+      <Sequence from={s(C.l)}><Audio src={staticFile("sfx/wind.wav")} volume={0.22} /></Sequence>
       <Sequence from={s(faceT)}><Audio src={staticFile("sfx/impact.wav")} volume={0.3} /></Sequence>
     </AbsoluteFill>
   );
