@@ -7,6 +7,7 @@ import { HeroPreview, HeroSheet } from "./characters/HeroSheet";
 import { Part1, PART1_FRAMES, Part1Full, PART1_FULL_FRAMES } from "./v02/Part1";
 import { LighthouseFull, FULL_FRAMES, LighthousePart1, V03_FRAMES } from "./v03/Part1";
 import { LighthousePart2, P2_FRAMES } from "./v04/Part2";
+import { LighthouseCover } from "./v03/Cover";
 
 // Every video = one <Composition>. Add yours below (import it, give it an id, size, fps and length).
 export const RemotionRoot: React.FC = () => (
@@ -25,6 +26,8 @@ export const RemotionRoot: React.FC = () => (
     {/* v03 · the lighthouse (Persian remake of the new Part 1 reference) — first shots */}
     <Composition id="FA-Lighthouse-P1" component={LighthousePart1} width={1080} height={1920} fps={30} durationInFrames={V03_FRAMES} />
     <Composition id="FA-Lighthouse-Ep1" component={LighthouseFull} width={1080} height={1920} fps={30} durationInFrames={FULL_FRAMES} />
+    {/* post cover (still) */}
+    <Composition id="Lighthouse-Cover" component={LighthouseCover} width={1080} height={1920} fps={30} durationInFrames={1} />
     {/* v04 · the lighthouse, part 2 */}
     <Composition id="FA-Lighthouse-Ep2" component={LighthousePart2} width={1080} height={1920} fps={30} durationInFrames={P2_FRAMES} />
     {/* main character drawn in code: sheet (still) + 6 s animated preview */}
