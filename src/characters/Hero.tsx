@@ -36,12 +36,15 @@ export type HeroProps = {
   bag?: boolean; // duffel bag strap over shoulder
   carry?: boolean; // a duffel bag in each hand
   step?: number; // −1…1 leg lift (walking / climbing)
+  colors?: Partial<typeof HERO_COLORS>; // other characters: same design, different palette
   style?: React.CSSProperties;
   width?: number;
   headOnly?: boolean;
 };
 
 const C = HERO_COLORS;
+// per-character palette (same design, different clothes/skin) — read by the head and arms
+const ColorCtx = React.createContext<typeof HERO_COLORS>(HERO_COLORS);
 const S = { stroke: C.line, strokeWidth: 5, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 
 const FACES: Record<Expression, { bl: number; br: number; by: number; eye: number; pupil: number; mouth: string }> = {
@@ -65,6 +68,7 @@ const Mouth: React.FC<{ kind: string; talk: number }> = ({ kind, talk }) => {
 };
 
 export const HeroHead: React.FC<HeroProps> = ({ expression = "neutral", blink = 0, look = { x: 0, y: 0 }, talk = 0, sweat = 0, flush = 0 }) => {
+  const C = React.useContext(ColorCtx);
   const f = FACES[expression];
   const ry = Math.max(0.6, f.eye * (1 - blink));
   const px = look.x * 5;
@@ -139,7 +143,9 @@ export const Duffel: React.FC<{ hue?: number; money?: boolean }> = ({ hue = 140,
   </g>
 );
 
-const Arm: React.FC<{ x: number; y: number; pose: ArmPose; side: 1 | -1; carry?: boolean }> = ({ x, y, pose, side, carry }) => (
+const Arm: React.FC<{ x: number; y: number; pose: ArmPose; side: 1 | -1; carry?: boolean }> = ({ x, y, pose, side, carry }) => {
+  const C = React.useContext(ColorCtx);
+  return (
   <g transform={`translate(${x} ${y}) rotate(${pose.shoulder * side})`}>
     <circle cx={0} cy={4} r={28} fill={C.jacket} {...S} />
     {/* upper sleeve */}
@@ -157,16 +163,21 @@ const Arm: React.FC<{ x: number; y: number; pose: ArmPose; side: 1 | -1; carry?:
     </g>
   </g>
 );
+};
 
 export const Hero: React.FC<HeroProps> = (props) => {
+  const C = { ...HERO_COLORS, ...(props.colors ?? {}) };
   const { armL = { shoulder: 10, elbow: 0 }, armR = { shoulder: 10, elbow: 0 }, bag = false, carry = false, width = 400, style, headOnly, step = 0 } = props;
   if (headOnly)
     return (
-      <svg viewBox="110 20 190 260" width={width} style={style}>
-        <HeroHead {...props} />
-      </svg>
+      <ColorCtx.Provider value={C}>
+        <svg viewBox="110 20 190 260" width={width} style={style}>
+          <HeroHead {...props} />
+        </svg>
+      </ColorCtx.Provider>
     );
   return (
+    <ColorCtx.Provider value={C}>
     <svg viewBox="0 -90 400 1000" width={width} style={{ overflow: "visible", ...style }}>
       <defs>
         <pattern id="heroDots" width="7" height="7" patternUnits="userSpaceOnUse">
@@ -214,5 +225,6 @@ export const Hero: React.FC<HeroProps> = (props) => {
       {/* arm in front (character's right = viewer left) */}
       <Arm x={126} y={314} pose={armL} side={1} carry={carry} />
     </svg>
+    </ColorCtx.Provider>
   );
 };
