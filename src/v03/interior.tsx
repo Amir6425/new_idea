@@ -160,7 +160,8 @@ export const RulesSheet: React.FC<{ reveal: number[]; scribble: number }> = ({ r
 );
 
 // ── HUD (top), like the reference: night counter, big clock, place, two status chips
-export const NightHud: React.FC<{ time: string; ampm: string; ships?: number; red?: boolean; label?: string; light?: string; lightOn?: boolean }> = ({ time, ampm, ships = 0, red, label = "شب ۱ از ۷", light = "فانوس: روشن", lightOn = true }) => (
+// shipsPop: 0..1 spring that starts when the counter goes up — the chip pops forward and glows (like the reference)
+export const NightHud: React.FC<{ time: string; ampm: string; ships?: number; red?: boolean; label?: string; light?: string; lightOn?: boolean; shipsPop?: number }> = ({ time, ampm, ships = 0, red, label = "شب ۱ از ۷", light = "فانوس: روشن", lightOn = true, shipsPop = 1 }) => (
   <div style={{ position: "absolute", top: 90, right: 70, direction: "rtl", textAlign: "right" }}>
     <div style={{ fontFamily: FONT_NUM, fontSize: 26, color: "#ff5a4f" }}>● {label}</div>
     <div style={{ fontFamily: FONT_NUM, fontSize: 104, color: red ? "#ff5a4f" : "#f4ead5", lineHeight: 1.05, direction: "ltr", textAlign: "right" }}>
@@ -169,7 +170,10 @@ export const NightHud: React.FC<{ time: string; ampm: string; ships?: number; re
     <div style={{ fontFamily: FONT_TEXT, fontSize: 24, color: "rgba(244,234,213,.6)", marginTop: 2 }}>صخره‌ی خاکستری · فانوس دریایی</div>
     <div style={{ display: "flex", gap: 10, marginTop: 12, justifyContent: "flex-start" }}>
       <div style={{ padding: "4px 14px", borderRadius: 8, border: `2px solid ${lightOn ? "#3fbf7f" : "rgba(244,234,213,.5)"}`, color: lightOn ? "#5dff9b" : "#f4ead5", fontFamily: FONT_NUM, fontSize: 24 }}>{lightOn ? "✓ " : ""}{light}</div>
-      <div style={{ padding: "4px 14px", borderRadius: 8, border: `2px solid ${ships > 0 ? "#3fbf7f" : "rgba(244,234,213,.5)"}`, color: ships > 0 ? "#5dff9b" : "#f4ead5", fontFamily: FONT_NUM, fontSize: 24 }}>{ships > 0 ? "✓ " : ""}نجات‌یافته: {fa(ships)}</div>
+      <div style={{ padding: "4px 14px", borderRadius: 8, border: `2px solid ${ships > 0 ? "#3fbf7f" : "rgba(244,234,213,.5)"}`, color: ships > 0 ? "#5dff9b" : "#f4ead5", fontFamily: FONT_NUM, fontSize: 24,
+        transform: `scale(${1 + 0.35 * Math.sin(Math.min(1, shipsPop) * Math.PI)}) translateY(${-10 * Math.sin(Math.min(1, shipsPop) * Math.PI)}px)`, transformOrigin: "100% 0",
+        background: `rgba(63,191,127,${0.35 * Math.sin(Math.min(1, shipsPop) * Math.PI)})`, boxShadow: ships > 0 ? `0 0 ${24 * Math.sin(Math.min(1, shipsPop) * Math.PI)}px #5dff9b` : "none" }}>
+        {ships > 0 ? "✓ " : ""}نجات‌یافته: <span style={{ display: "inline-block", transform: `rotateX(${(1 - Math.min(1, shipsPop)) * 90}deg)` }}>{fa(ships)}</span></div>
     </div>
   </div>
 );

@@ -405,7 +405,7 @@ export const LighthousePart2: React.FC = () => {
   const faceT = g("door").t1 + 0.4;
   // HUD state per section
   const hud = t < C.c ? { label: "شب ۱ از ۷", time: "3:05", ampm: "ق.ظ", light: "فانوس: روشن", on: true, ships: 0 }
-    : t < C.d ? { label: "شب ۱ از ۷", time: "4:10", ampm: "ق.ظ", light: "فانوس: روشن", on: true, ships: 1 }
+    : t < C.d ? { label: "شب ۱ از ۷", time: "4:10", ampm: "ق.ظ", light: "فانوس: روشن", on: true, ships: t >= at("سالم.") ? 1 : 0 }
     : t < C.gg ? { label: "روز ۲", time: "12:00", ampm: "ظ", light: "فانوس: خاموش (روز)", on: false, ships: 1 }
     : t < C.k ? { label: "شب ۲ از ۷", time: "6:41", ampm: "ب.ظ", light: "فانوس: روشن", on: true, ships: 1 }
     : { label: "شب ۲ از ۷", time: "1:30", ampm: "ق.ظ", light: "فانوس: روشن", on: true, ships: 1 };
@@ -435,7 +435,8 @@ export const LighthousePart2: React.FC = () => {
         <Poll2 k={spring({ frame: Math.round((t - C.o) * fps), fps, config: { damping: 14 } })} />
       </Shot>
       <Grain />
-      {showHud && <NightHud label={hud.label} time={hud.time} ampm={hud.ampm} light={hud.light} lightOn={hud.on} ships={hud.ships} />}
+      {showHud && <NightHud label={hud.label} time={hud.time} ampm={hud.ampm} light={hud.light} lightOn={hud.on} ships={hud.ships}
+        shipsPop={t < at("سالم.") ? 1 : spring({ frame: Math.round((t - at("سالم.")) * fps), fps, config: { damping: 14, stiffness: 90 }, durationInFrames: 42 })} />}
       {tagText && <SourceTag text={tagText} />}
       <Captions chunks={CHUNKS} y={t >= C.o ? 1420 : 1490} />
 
