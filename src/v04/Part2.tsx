@@ -289,8 +289,12 @@ const ShotDoor: React.FC<{ knocks: number[]; walkFrom?: number; showFace?: numbe
   const walk = walkFrom !== undefined ? interpolate(t, [walkFrom, walkFrom + 2.2], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) }) : -1;
   const hx = interpolate(walk, [0, 1], [1150, 720]);
   const lit = walk >= 0 ? interpolate(walk, [0, 1], [0.15, 1]) : 0;
+  // like the reference: the lantern's light hits the porthole for a moment when he reaches the door, and the camera creeps in
+  const flash = walk >= 0 ? interpolate(walk, [0.82, 0.9, 1], [0, 1, 0], clamp) : 0;
+  const push = walk >= 0 ? interpolate(t, [walkFrom!, walkFrom! + 6], [1, 1.14], clamp) : 1;
   return (
     <AbsoluteFill style={{ background: "#08090d", overflow: "hidden" }}>
+     <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: "42% 51%" }}>
       <AbsoluteFill style={{ filter: `brightness(${0.35 + 0.55 * lit})` }}>
         <StoneWall lx={760} ly={1000} warm={0.6} />
         <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
@@ -298,25 +302,37 @@ const ShotDoor: React.FC<{ knocks: number[]; walkFrom?: number; showFace?: numbe
             <path d="M200 1600 L200 700 Q200 520 450 520 Q700 520 700 700 L700 1600 Z" fill="#5a3a22" stroke={L} strokeWidth={8} />
             {[290, 380, 470, 560, 650].map((x) => <line key={x} x1={x} y1={560} x2={x} y2={1600} stroke="#3e2716" strokeWidth={5} />)}
             {[760, 1380].map((y) => <g key={y}><rect x={204} y={y} width={492} height={30} fill="#2a2a2e" />{[240, 330, 420, 510, 600, 670].map((x) => <circle key={x} cx={x} cy={y + 15} r={6} fill="#55555c" />)}</g>)}
-            <circle cx={450} cy={980} r={90} fill="#b08a4a" stroke={L} strokeWidth={6} />
-            <circle cx={450} cy={980} r={70} fill="#0d1424" />
+            <circle cx={450} cy={980} r={150} fill="#3a2a1c" stroke={L} strokeWidth={6} />
+            <circle cx={450} cy={980} r={128} fill="#0d1424" stroke={L} strokeWidth={5} />
             <rect x={620} y={1120} width={30} height={70} rx={8} fill="#2a2a2e" />
           </g>
           <rect x={-20} y={1600} width={1120} height={340} fill="#1c1a20" />
         </svg>
-        {/* face in the porthole: an old man in a keeper's cap */}
+      </AbsoluteFill>
+      {/* the porthole glass: night + rain, the old man's face (Ahmad's cap) pressed close, cross bars on top */}
+      <div style={{ position: "absolute", left: 322 + kick * 6, top: 852, width: 256, height: 256, borderRadius: "50%", overflow: "hidden", background: "#0c1426" }}>
         {showFace > 0 && (
-          <div style={{ position: "absolute", left: 380, top: 900, width: 140, height: 140, borderRadius: "50%", overflow: "hidden", opacity: showFace }}>
-            <div style={{ marginLeft: -40, marginTop: -14, filter: "brightness(.85) saturate(.5)" }}><AhmadFigure w={220} sepia={false} /></div>
+          <div style={{ position: "absolute", left: -34, top: 18, opacity: showFace, filter: `brightness(${0.62 + 0.3 * lit}) saturate(.35) sepia(.15) hue-rotate(190deg)` }}>
+            <AhmadFigure w={324} sepia={false} />
           </div>
         )}
-      </AbsoluteFill>
+        {new Array(22).fill(0).map((_, i) => (
+          <div key={i} style={{ position: "absolute", left: random(`pr${i}`) * 256, top: ((random(`py${i}`) * 300 + t * 420) % 300) - 30, width: 2, height: 18, background: "#a9bde0", opacity: 0.45 }} />
+        ))}
+        <div style={{ position: "absolute", inset: 0, background: "radial-gradient(circle at 50% 45%, rgba(255,220,140,.9), rgba(255,200,110,.75))", opacity: flash }} />
+        <div style={{ position: "absolute", left: 121, top: 0, bottom: 0, width: 14, background: "#2a2a2e" }} />
+        <div style={{ position: "absolute", top: 121, left: 0, right: 0, height: 14, background: "#2a2a2e" }} />
+        <div style={{ position: "absolute", inset: 0, borderRadius: "50%", boxShadow: "inset 0 0 30px rgba(0,0,0,.85)" }} />
+      </div>
+      <div style={{ position: "absolute", left: 310 + kick * 6, top: 840, width: 280, height: 280, borderRadius: "50%", border: `14px solid #b08a4a`, boxShadow: `0 0 0 5px ${L}, inset 0 0 0 4px ${L}`, boxSizing: "border-box",
+        filter: `brightness(${0.4 + 0.5 * lit})` }} />
       {walk >= 0 && (
         <div style={{ position: "absolute", left: hx, top: 1120 - (walk < 1 ? Math.abs(Math.sin(f * 0.45)) * 10 : 0) }}>
           <Hero width={260} expression="worried" look={{ x: -1, y: -0.2 }} sweat={0.8} armL={{ shoulder: 10, elbow: 0 }} armR={{ shoulder: 18, elbow: -20 }} />
           <div style={{ position: "absolute", left: 200, top: 360 }}><HandLantern w={60} t={t} /></div>
         </div>
       )}
+     </AbsoluteFill>
       <Vignette s={0.85} />
     </AbsoluteFill>
   );
