@@ -147,72 +147,85 @@ const ShotJournal: React.FC = () => {
   );
 };
 
-// ── stairs: he climbs step by step (feet on the treads, legs alternate), camera follows
-const STEP_W = 84, STEP_H = 58, N_STEPS = 30, Y0 = 2600;
+// ── stairs (like the reference): fixed camera, steps rising to a landing with the lantern-room door,
+//    a step counter that ticks up with every step until 99, "۹۹" painted on the last step
+const ST = { x0: -40, yTop: 1380, w: 94, h: 44, n: 7 };
+const stepXY = (k: number) => ({ x: ST.x0 + k * ST.w, y: ST.yTop + (ST.n - k) * ST.h }); // tread k (k = n → landing)
 const ShotStairs: React.FC<{ from: number; to: number }> = ({ from, to }) => {
   const { t } = useT();
-  const per = 0.42;
-  const sc = Math.max(0, (t - from) / per);
-  const i = Math.floor(sc), p = sc - i;
+  // three beats, like the reference: wide climb with the counter ticking to 99 → close-up of the feet on 98/99 → wide: the door opens
+  const D = to - from;
+  const tClimbEnd = from + D * 0.52, tCloseEnd = from + D * 0.76;
+  const first = 2, steps = ST.n - first; // climbs from tread 2 to the landing (5 steps → 95…99)
+  const per = (tClimbEnd - from - 0.1) / steps;
+  const sc = Math.max(0, Math.min(steps, (t - from - 0.05) / per));
+  const i = Math.min(steps - 1, Math.floor(sc)), p = sc >= steps ? 1 : sc - i;
   const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-  const pos = 10 + i + ease; // step index under his feet
-  const fx = pos * STEP_W + STEP_W / 2, fy = Y0 - pos * STEP_H - Math.sin(p * Math.PI) * 14;
-  const camX = 520 - fx, camY = 1330 - (Y0 - pos * STEP_H);
+  const walkDoor = interpolate(t, [tCloseEnd, tCloseEnd + 0.45], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) });
+  const pos = Math.min(ST.n, first + i + ease);
+  const fx = ST.x0 + pos * ST.w + ST.w * 0.55 + walkDoor * 140;
+  const fy = ST.yTop + (ST.n - pos) * ST.h - (sc < steps ? Math.sin(p * Math.PI) * 10 : 0);
+  const count = Math.min(99, 95 + Math.floor(sc));
   const hw = 230, feet = ((904 + 90) * hw) / 400;
-  const swing = Math.sin(p * Math.PI) * (i % 2 === 0 ? 1 : -1);
-  void to;
+  const swing = sc < steps ? Math.sin(p * Math.PI) * (i % 2 === 0 ? 1 : -1) : walkDoor > 0 && walkDoor < 1 ? Math.sin(walkDoor * Math.PI * 2) * 0.6 : 0;
+  const bump = sc < steps ? Math.exp(-p * 6) : 0;
+  const doorOpen = interpolate(t, [tCloseEnd + 0.35, to - 0.1], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  const close = t >= tClimbEnd && t < tCloseEnd; // close-up on the feet / step numbers
+  const camScale = close ? 3.0 : 1, camOX = close ? stepXY(ST.n - 1).x + ST.w * 0.4 : 540, camOY = close ? ST.yTop + ST.h * 0.4 : 960;
+  // in the close-up the last step is taken: one foot on 98, then on 99
+  const cp = interpolate(t, [tClimbEnd, tCloseEnd], [0, 1], clamp);
   return (
-    <AbsoluteFill style={{ background: "#121117", overflow: "hidden" }}>
-      <div style={{ position: "absolute", left: camX * 0.35 - 200, top: camY * 0.35 - 400, width: 1600, height: 3000 }}>
-        <svg width={1600} height={3000}><StoneWallPattern /></svg>
-      </div>
-      <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 40%, rgba(255,190,110,.22), transparent 60%)" }} />
-      <div style={{ position: "absolute", left: camX, top: camY }}>
-        <svg width={STEP_W * N_STEPS + 400} height={Y0 + 200} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-          {/* wall lamps along the stairs */}
-          {[8, 14, 20, 26].map((k) => (
-            <g key={k}>
-              <circle cx={k * STEP_W} cy={Y0 - k * STEP_H - 520} r={120} fill="#ffc878" opacity={0.18} />
-              <rect x={k * STEP_W - 16} y={Y0 - k * STEP_H - 560} width={32} height={50} rx={6} fill="#ffe2a0" stroke={L} strokeWidth={4} />
-            </g>
-          ))}
-          {/* stone treads */}
-          {new Array(N_STEPS).fill(0).map((_, k) => {
-            const x = k * STEP_W, y = Y0 - k * STEP_H;
-            return (
-              <g key={k}>
-                <rect x={x} y={y} width={STEP_W + 2} height={STEP_H * (k + 1) + 200} fill="#4d443b" />
-                <rect x={x} y={y} width={STEP_W + 2} height={14} fill="#7a6e60" stroke={L} strokeWidth={3} />
-                <line x1={x} y1={y} x2={x} y2={y + STEP_H} stroke={L} strokeWidth={3} />
-              </g>
-            );
-          })}
-          {/* iron handrail */}
-          <line x1={0} y1={Y0 - 300} x2={N_STEPS * STEP_W} y2={Y0 - N_STEPS * STEP_H - 300} stroke="#24242a" strokeWidth={12} strokeLinecap="round" />
-          {new Array(N_STEPS / 2).fill(0).map((_, k) => (
-            <line key={k} x1={k * 2 * STEP_W + 40} y1={Y0 - k * 2 * STEP_H - 300 - 40 * 0.69} x2={k * 2 * STEP_W + 40} y2={Y0 - k * 2 * STEP_H} stroke="#24242a" strokeWidth={6} />
-          ))}
-          {/* the lantern-room door at the top */}
-          <rect x={20 * STEP_W} y={Y0 - 20 * STEP_H - 300} width={150} height={300} rx={10} fill="#5a3a22" stroke={L} strokeWidth={6} />
-          <rect x={20 * STEP_W + 25} y={Y0 - 20 * STEP_H - 270} width={60} height={50} fill="#ffcf7a" stroke={L} strokeWidth={4} opacity={0.9} />
+    <AbsoluteFill style={{ background: "#141625", overflow: "hidden" }}>
+      <AbsoluteFill style={{ transform: `translate(${540 - camOX}px, ${960 - camOY}px) scale(${camScale})`, transformOrigin: `${camOX}px ${camOY}px` }}>
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+          <rect width={1080} height={1920} fill="#1b1e30" />
+          {new Array(28).fill(0).map((_, r) => new Array(8).fill(0).map((__, c) => (
+            <rect key={`${r}-${c}`} x={c * 146 - (r % 2) * 73 + 3} y={r * 72 + 3} width={140} height={66} rx={6} fill="#262a40" opacity={0.75 + random(`bw${r}-${c}`) * 0.25} />
+          )))}
         </svg>
-        <div style={{ position: "absolute", left: fx - hw / 2, top: fy - feet }}>
-          <Hero width={hw} look={{ x: 1, y: -0.5 }} step={swing}
-            armL={{ shoulder: 12 - swing * 12, elbow: 0 }} armR={{ shoulder: 12 + swing * 12, elbow: 0 }} />
+        <AbsoluteFill style={{ background: "radial-gradient(circle at 60% 55%, rgba(255,200,120,.12), rgba(0,0,0,.35) 75%)" }} />
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+          <path d={`M${stepXY(ST.n).x} ${ST.yTop} L1100 ${ST.yTop} L1100 1940 L-60 1940 L-60 ${stepXY(0).y} Z`} fill="#3a3330" />
+          {new Array(ST.n).fill(0).map((_, k) => {
+            const { x, y } = stepXY(k);
+            return <g key={k}><rect x={x} y={y} width={ST.w + 1} height={1940 - y} fill="#3a3330" /><rect x={x} y={y} width={ST.w + 1} height={12} fill="#7d7065" /><line x1={x} y1={y} x2={x} y2={y + ST.h} stroke="#241f1d" strokeWidth={3} /></g>;
+          })}
+          <rect x={stepXY(ST.n).x} y={ST.yTop} width={1100} height={10} fill="#7d7065" />
+          {/* step numbers painted on the last risers */}
+          <text x={stepXY(ST.n - 1).x + ST.w * 0.5} y={ST.yTop + ST.h * 0.82} textAnchor="middle" fontFamily={FONT_NUM} fontSize={34} fill="#efe4c8">۹۹</text>
+          <text x={stepXY(ST.n - 2).x + ST.w * 0.5} y={ST.yTop + ST.h * 1.82} textAnchor="middle" fontFamily={FONT_NUM} fontSize={30} fill="#efe4c8" opacity={0.55}>۹۸</text>
+          <line x1={-20} y1={stepXY(0).y - 210} x2={stepXY(ST.n - 1).x + 40} y2={stepXY(ST.n - 1).y - 210} stroke="#8a6a3e" strokeWidth={9} strokeLinecap="round" />
+          {[1, 3, 5].map((k) => <line key={k} x1={stepXY(k).x + 30} y1={stepXY(k).y - 210 - (30 / ST.w) * ST.h} x2={stepXY(k).x + 30} y2={stepXY(k).y} stroke="#8a6a3e" strokeWidth={5} />)}
+          {/* the lantern-room door — swings open at the end with warm light */}
+          <rect x={780} y={790} width={290} height={590} fill="#4a3424" stroke={L} strokeWidth={6} />
+          <rect x={800} y={812} width={250} height={568} fill="#ffd98a" opacity={doorOpen} />
+          <g transform={`translate(1050 0) scale(${1 - doorOpen * 0.85} 1) translate(-1050 0)`}>
+            <rect x={800} y={812} width={250} height={568} fill="#6b4a32" stroke={L} strokeWidth={4} />
+            <rect x={822} y={842} width={206} height={150} fill="none" stroke="#3e2a1c" strokeWidth={5} />
+            <rect x={874} y={858} width={96} height={82} fill="#ffd98a" stroke={L} strokeWidth={5} />
+            <rect x={822} y={1018} width={206} height={150} fill="none" stroke="#3e2a1c" strokeWidth={5} />
+            <rect x={822} y={1194} width={206} height={150} fill="none" stroke="#3e2a1c" strokeWidth={5} />
+            <rect x={818} y={1282} width={26} height={44} rx={4} fill="#2a2a2e" />
+          </g>
+          <path d={`M800 1380 L1050 1380 L${1050 + 260 * doorOpen} 1700 L${800 - 120 * doorOpen} 1700 Z`} fill="#ffd98a" opacity={0.25 * doorOpen} />
+          <rect x={1006} y={590} width={44} height={400} rx={18} fill="#e9e4d6" stroke={L} strokeWidth={4} />
+          <rect x={1002} y={576} width={52} height={28} rx={8} fill="#b8352b" stroke={L} strokeWidth={4} />
+          <circle cx={1028} cy={620} r={7} fill="#ffcf5a" />
+        </svg>
+        <div style={{ position: "absolute", left: (close ? stepXY(ST.n - 2).x + ST.w * 0.55 + cp * ST.w : fx) - hw / 2, top: (close ? ST.yTop + ST.h * (1 - cp) : fy) - feet }}>
+          <Hero width={hw} expression="neutral" look={{ x: 1, y: -0.2 }} step={close ? Math.sin(cp * Math.PI) : swing}
+            armL={{ shoulder: 12 - swing * 10, elbow: 0 }} armR={{ shoulder: walkDoor > 0.5 ? 70 * doorOpen + 20 : -38, elbow: walkDoor > 0.5 ? 10 : -30 }} />
         </div>
+      </AbsoluteFill>
+      {/* step counter (stays on screen, like the reference) */}
+      <div style={{ position: "absolute", right: 60, top: 336, width: 310, height: 206, borderRadius: 20, background: "rgba(10,12,22,.92)", textAlign: "center", direction: "rtl" }}>
+        <div style={{ fontFamily: FONT_TEXT, fontSize: 36, color: "rgba(244,234,213,.7)", marginTop: 24 }}>پله</div>
+        <div style={{ fontFamily: FONT_NUM, fontSize: 110, lineHeight: 1, color: count === 99 ? "#5dff9b" : "#e5b23a", transform: `scale(${1 + 0.12 * bump})` }}>{count.toLocaleString("fa-IR")}</div>
       </div>
-      <Vignette s={0.75} />
+      <Vignette s={0.6} />
     </AbsoluteFill>
   );
 };
-const StoneWallPattern: React.FC = () => (
-  <>
-    <rect width={1600} height={3000} fill="#1a171c" />
-    {new Array(43).fill(0).map((_, r) => new Array(10).fill(0).map((__, c) => (
-      <rect key={`${r}-${c}`} x={c * 170 - (r % 2) * 85 + 3} y={r * 70 + 3} width={164} height={64} rx={8} fill="#4a3d33" opacity={0.6 + random(`sp${r}-${c}`) * 0.3} />
-    )))}
-  </>
-);
 
 // ── lantern room: lens lights up (same lens as part 1)
 const ShotLens: React.FC = () => {
@@ -294,7 +307,7 @@ const ShotDoor: React.FC<{ knocks: number[]; walkFrom?: number; showFace?: numbe
         {/* face in the porthole: an old man in a keeper's cap */}
         {showFace > 0 && (
           <div style={{ position: "absolute", left: 380, top: 900, width: 140, height: 140, borderRadius: "50%", overflow: "hidden", opacity: showFace }}>
-            <div style={{ marginLeft: -40, marginTop: -20, filter: "brightness(.55) saturate(.4) hue-rotate(180deg)" }}><AhmadFigure w={220} sepia={false} /></div>
+            <div style={{ marginLeft: -40, marginTop: -14, filter: "brightness(.85) saturate(.5)" }}><AhmadFigure w={220} sepia={false} /></div>
           </div>
         )}
       </AbsoluteFill>
@@ -425,13 +438,13 @@ export const LighthousePart2: React.FC = () => {
       <Shot from={C.h} to={C.i}><ShotStairs from={C.h} to={C.i} /></Shot>
       <Shot from={C.i} to={C.j}><ShotLens /></Shot>
       <Shot from={C.j} to={C.k}><ShotBed /></Shot>
-      <Shot from={C.k} to={C.l}><ShotDoor knocks={knocks} /></Shot>
-      <Shot from={C.l} to={faceT}><ShotDoor knocks={[]} walkFrom={C.l - 0.3} /></Shot>
+      <Shot from={C.k} to={C.l}><ShotDoor knocks={knocks} showFace={1} /></Shot>
+      <Shot from={C.l} to={faceT}><ShotDoor knocks={[]} walkFrom={C.l - 0.3} showFace={1} /></Shot>
       <Shot from={faceT} to={C.m}><ShotFace from={faceT} /></Shot>
       <Shot from={C.m} to={C.n}><ShotPortrait from={C.m} zoomCap /></Shot>
       <Shot from={C.n} to={C.o}><ShotRule3 from={C.n} /></Shot>
       <Shot from={C.o} to={99}>
-        <AbsoluteFill style={{ filter: "blur(10px) brightness(0.35)" }}><ShotDoor knocks={[]} walkFrom={-10} /></AbsoluteFill>
+        <AbsoluteFill style={{ filter: "blur(10px) brightness(0.35)" }}><ShotDoor knocks={[]} walkFrom={-10} showFace={1} /></AbsoluteFill>
         <Poll2 k={spring({ frame: Math.round((t - C.o) * fps), fps, config: { damping: 14 } })} />
       </Shot>
       <Grain />
