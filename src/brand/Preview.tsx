@@ -27,3 +27,11 @@ export const Ep2Branded: React.FC = () => (
     <Brand until={P2_POLL} />
   </AbsoluteFill>
 );
+
+// part 3 with the watermark: 5 s on / 10 s off
+export const Ep3Branded: React.FC = () => (
+  <AbsoluteFill>
+    <LighthousePart3 />
+    <Brand until={P3_POLL} cycle={15} />
+  </AbsoluteFill>
+);

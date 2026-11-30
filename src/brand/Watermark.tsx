@@ -38,18 +38,18 @@ export const Watermark: React.FC<{ opacity?: number; x?: number; y?: number; siz
 
 // logo + page name, top-left: 5 s on / 15 s off, always the same spot (skipped while something important is in that corner; none on the poll card)
 export const CYCLE = 20, ON = 5, LOGO_AT = 1;
-const winAlpha = (t: number, start: number) => {
+const winAlpha = (t: number, start: number, CYCLE: number) => {
   const k = t - start;
   if (k < 0) return { i: -1, a: 0 };
   const i = Math.floor(k / CYCLE), p = k - i * CYCLE;
   return { i, a: interpolate(p, [0, 0.5, ON - 0.5, ON], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) };
 };
-export const Brand: React.FC<{ until?: number; hide?: [number, number][]; opacity?: number }> = ({ until = Infinity, hide = [], opacity = 0.32 }) => {
+export const Brand: React.FC<{ until?: number; hide?: [number, number][]; opacity?: number; cycle?: number }> = ({ until = Infinity, hide = [], opacity = 0.32, cycle = CYCLE }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = f / fps;
-  const logo = winAlpha(t, LOGO_AT);
-  const start = LOGO_AT + logo.i * CYCLE;
+  const logo = winAlpha(t, LOGO_AT, cycle);
+  const start = LOGO_AT + logo.i * cycle;
   if (logo.a <= 0 || start + ON > until || hide.some(([a, b]) => start < b && start + ON > a)) return null;
   return <Watermark opacity={opacity * logo.a} x={50} y={200} size={52} />;
 };
