@@ -1,0 +1,25 @@
+Part 3 reference — full dialogue + on-screen text (Whisper + on-screen captions read every 0.5 s)
+[00:00] NARRATOR: You chose to keep it locked.
+[00:04] NARRATOR: It knocked a while longer.
+[00:06] NARRATOR: Then it was gone.
+[00:09] NARRATOR: In the morning: handprints. On the outside of the glass.
+[00:14] NARRATOR: At noon, you told Moss about the visitor.
+[00:18] MOSS · RADIO: Harlan's cap? Stay inside, kid. After the seventh night, I'm there at first light.
+[00:25] NARRATOR: Harlan's journal.
+[00:26] NARRATOR (reading): It can't cross the beam. It needs the light out, or the door open. It will try both.
+[00:37] NARRATOR: Ninety-nine steps.
+[00:39] NARRATOR: Good.
+[00:41] NARRATOR: Dusk. The light is on.
+[00:46] NARRATOR: Ten to midnight. You couldn't sleep.
+[00:58] NARRATOR: Harlan knew.   (the lamp light reveals rule 5 under the scribble: "Never let anyone out there in.")
+[01:03] NARRATOR: At twenty past three, the radio switched on by itself.
+[01:08] RADIO · CH 16 (YOUR OWN VOICE): Moss, it's me. Everything's fine out here.
+[01:12] NARRATOR: That's your voice.
+[01:15] RADIO · CH 16 (your voice): Listen. Don't come after the seventh night. I've decided to stay. Another week.
+[01:21] RADIO · CH 16 (MOSS): Another week? Kid, you sure you're alright out there?
+[01:26] NARRATOR: If that was Moss... nobody is coming for you.
+[01:37] NARRATOR: Do you warn Moss now?
+On-screen: journal "H. HARLAN · KEEPER'S LOG — 2024 — Sep 29. It can't cross the beam. / It needs the light out, / or the door open. / It will try both"
+Rules sheet, rule 5 revealed by light: "Never let anyone out there in."
+End card: "3:20 AM. It's using your voice. Do you warn Moss now?" [TALK NOW] [WAIT FOR NOON] · "Comment your choice · majority decides what happens next" · pill "Follow to see what happens on Night 4"
+HUD: "DAY 3" 7:10 AM / 12:00 PM, "LIGHT: OFF - DAYTIME", "SHIPS SAVED: 1" · "NIGHT 3/7" 11:50 PM / 3:20 AM, "LIGHT: ON"
