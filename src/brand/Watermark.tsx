@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, random, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONT_LATIN } from "../fonts";
 
 // Raze.Dastan watermark — drawn in code from the page logo: a keyhole with a hatted figure standing in it.
@@ -36,52 +36,36 @@ export const Watermark: React.FC<{ opacity?: number; x?: number; y?: number; siz
   </div>
 );
 
-// the page name, roaming: shows for 5 s, then gone for 15 s, then comes back somewhere else.
-// Only safe spots: never on the captions (bottom centre), the HUD (top right), the app buttons (right edge) or the app's bottom text.
-export const ROAM = { on: 5, off: 15, first: 1 };
-const ROAM_SPOTS: [number, number][] = [[50, 200], [50, 760], [50, 1180], [400, 470]];
-const roamState = (t: number) => {
-  const cyc = ROAM.on + ROAM.off;
-  const k = t - ROAM.first;
-  if (k < 0) return { i: 0, a: 0, off: true };
-  const i = Math.floor(k / cyc), p = k - i * cyc;
-  const a = interpolate(p, [0, 0.5, ROAM.on - 0.5, ROAM.on], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  return { i, a, off: p > ROAM.on + 0.3 && p < cyc - 0.3 };
+// Two layers, on a 20 s cycle:
+//  · logo + page name, top-left, 5 s on / 15 s off, always the same spot (skipped while something important is in that corner)
+//  · page name alone, 5 s, every 20 s (halfway between the logo appearances), at a random safe spot —
+//    never on the captions/speaker tag (bottom centre), the HUD (top right), the app buttons (right edge), faces or the poll card
+export const CYCLE = 20, ON = 5, LOGO_AT = 1, NAME_AT = 11;
+const NAME_SPOTS: [number, number][] = [[50, 520], [50, 760], [50, 1150], [60, 1290], [600, 1260], [420, 1290]];
+const winAlpha = (t: number, start: number) => {
+  const k = t - start;
+  if (k < 0) return { i: -1, a: 0 };
+  const i = Math.floor(k / CYCLE), p = k - i * CYCLE;
+  return { i, a: interpolate(p, [0, 0.5, ON - 0.5, ON], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) };
 };
-export const RoamingMark: React.FC<{ opacity?: number; until?: number }> = ({ opacity = 0.45, until = Infinity }) => {
+export const Brand: React.FC<{ until?: number; hide?: [number, number][]; opacity?: number }> = ({ until = Infinity, hide = [], opacity = 0.32 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = f / fps;
   if (t >= until) return null;
-  const { i, a } = roamState(t);
-  if (a <= 0) return null;
-  const [x, y] = ROAM_SPOTS[i % ROAM_SPOTS.length];
-  return <Watermark opacity={opacity * a} x={x} y={y} size={52} />;
-};
-
-// the faint guard mark: barely visible, slowly moves to a new spot every ~12 s so a crop or blur-out can't remove it
-const SPOTS: [number, number][] = [[620, 420], [120, 760], [600, 1080], [180, 300], [560, 1220], [140, 980]];
-export const GuardMark: React.FC<{ opacity?: number; until?: number }> = ({ opacity = 0.08, until = Infinity }) => {
-  const f = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  if (f / fps >= until) return null;
-  const per = 12 * fps;
-  const i = Math.floor(f / per) % SPOTS.length;
-  const k = (f % per) / per;
-  const away = roamState(f / fps).off ? 1 : 0;
-  const fade = interpolate(k, [0, 0.06, 0.94, 1], [0, 1, 1, 0]) * away;
-  const [x, y] = SPOTS[i];
+  const logo = winAlpha(t, LOGO_AT);
+  const logoStart = LOGO_AT + logo.i * CYCLE;
+  const logoHidden = hide.some(([a, b]) => logoStart < b && logoStart + ON > a);
+  const name = winAlpha(t, NAME_AT);
+  const nameStart = NAME_AT + name.i * CYCLE;
+  const [nx, ny] = NAME_SPOTS[Math.floor(random(`spot${name.i}`) * NAME_SPOTS.length)];
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      <div style={{ position: "absolute", left: x, top: y, opacity: opacity * fade, fontFamily: FONT_LATIN, fontSize: 34, color: "#ffffff", transform: "rotate(-12deg)", direction: "ltr" }}>Raze.Dastan</div>
+      {logo.a > 0 && !logoHidden && <Watermark opacity={opacity * logo.a} x={50} y={200} size={52} />}
+      {name.a > 0 && nameStart + ON <= until && (
+        <div style={{ position: "absolute", left: nx, top: ny, opacity: opacity * name.a, fontFamily: FONT_LATIN, fontSize: 30, color: "#F4EAD5", direction: "ltr",
+          filter: "drop-shadow(0 2px 6px rgba(0,0,0,.6))" }}>Raze.Dastan</div>
+      )}
     </AbsoluteFill>
   );
 };
-
-// both layers together — drop this on top of any video
-export const Brand: React.FC<{ until?: number }> = ({ until }) => (
-  <>
-    <GuardMark until={until} />
-    <RoamingMark until={until} />
-  </>
-);
