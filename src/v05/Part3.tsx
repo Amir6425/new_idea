@@ -22,6 +22,7 @@ const CHUNKS = (timing.chunks as W[][]).map((c) => c.map((w) => ({ ...w, red: RE
 const GROUPS = timing.groups as Grp[];
 export const P3_TOTAL = timing.total as number;
 export const P3_FRAMES = Math.ceil(P3_TOTAL * 30);
+export const P3_POLL = (timing.groups as Grp[]).find((x) => x.name === "poll")!.t0 - 0.15; // poll card: no watermark on it
 const g = (n: string) => GROUPS.find((x) => x.name === n)!;
 const at = (w: string, n = 0) => WORDS.filter((x) => x.w === w)[n].t;
 const cutAfter = (n: string) => {

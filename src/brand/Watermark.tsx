@@ -36,15 +36,40 @@ export const Watermark: React.FC<{ opacity?: number; x?: number; y?: number; siz
   </div>
 );
 
-// the faint guard mark: barely visible, slowly moves to a new spot every ~12 s so a crop or blur-out can't remove it
-const SPOTS: [number, number][] = [[620, 420], [120, 760], [600, 1080], [180, 300], [560, 1300], [140, 980]];
-export const GuardMark: React.FC<{ opacity?: number }> = ({ opacity = 0.08 }) => {
+// the page name, roaming: shows for 5 s, then gone for 15 s, then comes back somewhere else.
+// Only safe spots: never on the captions (bottom centre), the HUD (top right), the app buttons (right edge) or the app's bottom text.
+export const ROAM = { on: 5, off: 15, first: 1 };
+const ROAM_SPOTS: [number, number][] = [[50, 200], [50, 760], [50, 1180], [400, 470]];
+const roamState = (t: number) => {
+  const cyc = ROAM.on + ROAM.off;
+  const k = t - ROAM.first;
+  if (k < 0) return { i: 0, a: 0, off: true };
+  const i = Math.floor(k / cyc), p = k - i * cyc;
+  const a = interpolate(p, [0, 0.5, ROAM.on - 0.5, ROAM.on], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return { i, a, off: p > ROAM.on + 0.3 && p < cyc - 0.3 };
+};
+export const RoamingMark: React.FC<{ opacity?: number; until?: number }> = ({ opacity = 0.45, until = Infinity }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const t = f / fps;
+  if (t >= until) return null;
+  const { i, a } = roamState(t);
+  if (a <= 0) return null;
+  const [x, y] = ROAM_SPOTS[i % ROAM_SPOTS.length];
+  return <Watermark opacity={opacity * a} x={x} y={y} size={52} />;
+};
+
+// the faint guard mark: barely visible, slowly moves to a new spot every ~12 s so a crop or blur-out can't remove it
+const SPOTS: [number, number][] = [[620, 420], [120, 760], [600, 1080], [180, 300], [560, 1220], [140, 980]];
+export const GuardMark: React.FC<{ opacity?: number; until?: number }> = ({ opacity = 0.08, until = Infinity }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (f / fps >= until) return null;
   const per = 12 * fps;
   const i = Math.floor(f / per) % SPOTS.length;
   const k = (f % per) / per;
-  const fade = interpolate(k, [0, 0.06, 0.94, 1], [0, 1, 1, 0]);
+  const away = roamState(f / fps).off ? 1 : 0;
+  const fade = interpolate(k, [0, 0.06, 0.94, 1], [0, 1, 1, 0]) * away;
   const [x, y] = SPOTS[i];
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
@@ -54,9 +79,9 @@ export const GuardMark: React.FC<{ opacity?: number }> = ({ opacity = 0.08 }) =>
 };
 
 // both layers together — drop this on top of any video
-export const Brand: React.FC = () => (
+export const Brand: React.FC<{ until?: number }> = ({ until }) => (
   <>
-    <GuardMark />
-    <Watermark />
+    <GuardMark until={until} />
+    <RoamingMark until={until} />
   </>
 );

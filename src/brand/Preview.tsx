@@ -1,13 +1,13 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { LighthousePart3 } from "../v05/Part3";
+import { LighthousePart3, P3_POLL } from "../v05/Part3";
 import { Brand, KeyholeMark } from "./Watermark";
 
 // preview: part 3 with the watermark on top
 export const BrandPreview: React.FC = () => (
   <AbsoluteFill>
     <LighthousePart3 />
-    <Brand />
+    <Brand until={P3_POLL} />
   </AbsoluteFill>
 );
 
