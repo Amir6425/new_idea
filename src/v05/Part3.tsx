@@ -280,12 +280,12 @@ export const LighthousePart3: React.FC = () => {
   // ── cuts
   const A = cutAfter("gone"), B = cutAfter("morning"), Cn = cutAfter("noon"), D = cutAfter("moss"), E = cutAfter("read");
   const st = g("steps"), Fx = E + 1.9, Gs = g("dusk").t0 - 0.15, H = cutAfter("dusk");
-  const M1 = g("midnight").t1 + 0.6, M2 = M1 + 1.3, M3 = M2 + 1.2, K = g("knew").t1 + 0.9;
+  const M1 = g("midnight").t1 + 0.6, M2 = M1 + 1.3, M3 = M2 + 1.2, K = g("knew").t1 + 2.4;
   const R0 = g("radioOn").t0 - 0.3, R1 = cutAfter("radioOn"), R2 = cutAfter("you1"), R3 = cutAfter("yours"), R4 = cutAfter("moss2"), R5 = g("nobody").t1 + 0.6, P = g("poll").t0 - 0.15;
   const radioOnT = at("روشن");
   const lensOn = at("روشنه.");
   const goneT = at("رفت.");
-  const knocks = [g("locked").t1 + 0.35, g("locked").t1 + 0.68, at("و") - 0.62, at("و") - 0.32];
+  const knocks = [g("locked").t1 + 0.35, g("locked").t1 + 0.68, g("longer").t1 + 0.12, g("longer").t1 + 0.42];
   // ── HUD per section
   const hud = t < A ? { label: "شب ۲ از ۷", time: t < g("longer").t0 - 0.2 ? "1:30" : "1:34", ampm: "ق.ظ", light: "فانوس: روشن", on: true }
     : t < D ? { label: "روز ۳", time: t < B ? "7:10" : "12:00", ampm: t < B ? "ق.ظ" : "ظ", light: "فانوس: خاموش (روز)", on: false }
