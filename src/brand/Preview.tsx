@@ -1,0 +1,20 @@
+import React from "react";
+import { AbsoluteFill } from "remotion";
+import { LighthousePart3 } from "../v05/Part3";
+import { Brand, KeyholeMark } from "./Watermark";
+
+// preview: part 3 with the watermark on top
+export const BrandPreview: React.FC = () => (
+  <AbsoluteFill>
+    <LighthousePart3 />
+    <Brand />
+  </AbsoluteFill>
+);
+
+// the mark alone, large, on dark and on light
+export const MarkSheet: React.FC = () => (
+  <AbsoluteFill style={{ flexDirection: "row" }}>
+    <AbsoluteFill style={{ width: 540, background: "#111", alignItems: "center", justifyContent: "center" }}><KeyholeMark h={400} /></AbsoluteFill>
+    <AbsoluteFill style={{ left: 540, width: 540, background: "#ddd", alignItems: "center", justifyContent: "center" }}><KeyholeMark h={400} color="#222" /></AbsoluteFill>
+  </AbsoluteFill>
+);
