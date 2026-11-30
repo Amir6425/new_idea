@@ -59,7 +59,7 @@ const Room: React.FC<{ expr?: Expression; reach?: number; level?: number; sweat?
   };
 
 // ── radio close-up (same radio). on = display lit
-const ShotRadio: React.FC<{ level: number; on: number }> = ({ level, on }) => {
+export const ShotRadio: React.FC<{ level: number; on: number }> = ({ level, on }) => {
   const { t } = useT();
   const shake = level > 0.1 ? (random(`rs${Math.floor(t * 30)}`) - 0.5) * 4 * level : 0;
   return (
@@ -151,11 +151,11 @@ const ShotJournal: React.FC = () => {
 //    a step counter that ticks up with every step until 99, "۹۹" painted on the last step
 const ST = { x0: -40, yTop: 1380, w: 94, h: 44, n: 7 };
 const stepXY = (k: number) => ({ x: ST.x0 + k * ST.w, y: ST.yTop + (ST.n - k) * ST.h }); // tread k (k = n → landing)
-const ShotStairs: React.FC<{ from: number; to: number }> = ({ from, to }) => {
+export const ShotStairs: React.FC<{ from: number; to: number; climbEnd?: number; closeEnd?: number }> = ({ from, to, climbEnd, closeEnd }) => {
   const { t } = useT();
   // three beats, like the reference: wide climb with the counter ticking to 99 → close-up of the feet on 98/99 → wide: the door opens
   const D = to - from;
-  const tClimbEnd = from + D * 0.52, tCloseEnd = from + D * 0.76;
+  const tClimbEnd = climbEnd ?? from + D * 0.52, tCloseEnd = closeEnd ?? from + D * 0.76;
   const first = 2, steps = ST.n - first; // climbs from tread 2 to the landing (5 steps → 95…99)
   const per = (tClimbEnd - from - 0.1) / steps;
   const sc = Math.max(0, Math.min(steps, (t - from - 0.05) / per));
@@ -228,10 +228,10 @@ const ShotStairs: React.FC<{ from: number; to: number }> = ({ from, to }) => {
 };
 
 // ── lantern room: lens lights up (same lens as part 1)
-const ShotLens: React.FC = () => {
+export const ShotLens: React.FC<{ leverT?: number; onT?: number }> = ({ leverT, onT }) => {
   const { f, fps } = useT();
-  const on = spring({ frame: f - Math.round(at("روشنه.") * fps - 3), fps, config: { damping: 18 } });
-  const lever = spring({ frame: f - Math.round(at("غروب،") * fps), fps, config: { damping: 12 } });
+  const on = spring({ frame: f - Math.round((onT ?? at("روشنه.")) * fps - 3), fps, config: { damping: 18 } });
+  const lever = spring({ frame: f - Math.round((leverT ?? at("غروب،")) * fps), fps, config: { damping: 12 } });
   return (
     <AbsoluteFill style={{ background: "#120f1a", overflow: "hidden" }}>
       <AbsoluteFill style={{ background: "linear-gradient(180deg,#2a2347 0%, #6b3f6b 45%, #d77a5a 70%, #1c2238 71%, #0e1424 100%)" }} />
@@ -283,7 +283,7 @@ const ShotBed: React.FC = () => (
 );
 
 // ── the door from inside (with porthole). knock shakes it; the lantern walks up; face in the porthole
-const ShotDoor: React.FC<{ knocks: number[]; walkFrom?: number; showFace?: number }> = ({ knocks, walkFrom, showFace = 0 }) => {
+export const ShotDoor: React.FC<{ knocks: number[]; walkFrom?: number; showFace?: number }> = ({ knocks, walkFrom, showFace = 0 }) => {
   const { t, f } = useT();
   const kick = Math.max(0, ...knocks.map((k) => (t >= k && t < k + 0.15 ? 1 - (t - k) / 0.15 : 0)));
   const walk = walkFrom !== undefined ? interpolate(t, [walkFrom, walkFrom + 2.2], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) }) : -1;
@@ -406,7 +406,7 @@ const Poll2: React.FC<{ k: number }> = ({ k }) => {
   );
 };
 
-const Shot: React.FC<{ from: number; to: number; children: React.ReactNode }> = ({ from, to, children }) => {
+export const Shot: React.FC<{ from: number; to: number; children: React.ReactNode }> = ({ from, to, children }) => {
   const { t } = useT();
   const o = interpolate(t, [from - 0.12, from + 0.12, to - 0.12, to + 0.12], [0, 1, 1, 0], clamp);
   if (o <= 0) return null;

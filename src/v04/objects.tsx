@@ -51,11 +51,12 @@ export const AhmadPortrait: React.FC<{ w: number }> = ({ w }) => (
 );
 
 // journal page: year at the top, lines written in (k: 0..1 per line), some lines red
-export const JournalPage: React.FC<{ year: string; lines: { text: string; red?: boolean }[]; k: number[]; tilt?: number }> = ({ year, lines, k, tilt = 0 }) => (
+export const JournalPage: React.FC<{ year: string; lines: { text: string; red?: boolean }[]; k: number[]; tilt?: number; header?: string }> = ({ year, lines, k, tilt = 0, header }) => (
   <div style={{ position: "absolute", left: 140, top: 300, width: 800, height: 1060, background: "linear-gradient(180deg,#f3e9cf,#e8dbb8)", transform: `rotate(${tilt}deg)`,
     boxShadow: "0 30px 60px rgba(0,0,0,.6)", border: "2px solid #c2b28c", direction: "rtl" }}>
     <div style={{ position: "absolute", right: 80, top: 0, bottom: 0, width: 3, background: "#d9867a", opacity: 0.7 }} />
     {new Array(15).fill(0).map((_, i) => <div key={i} style={{ position: "absolute", left: 30, right: 30, top: 220 + i * 60, height: 2, background: "#9fb6c9", opacity: 0.45 }} />)}
+    {header && <div style={{ position: "absolute", top: 42, width: "100%", textAlign: "center", fontFamily: FONT_TEXT, fontSize: 28, color: "#6b5d48" }}>{header}</div>}
     <div style={{ position: "absolute", top: 80, width: "100%", textAlign: "center", fontFamily: FONT_NUM, fontSize: 70, color: "#8a2b20" }}>{year}</div>
     <div style={{ position: "absolute", top: 222, right: 110, left: 60 }}>
       {lines.map((l, i) => {

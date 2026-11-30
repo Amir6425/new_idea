@@ -7,6 +7,7 @@ import { HeroPreview, HeroSheet } from "./characters/HeroSheet";
 import { Part1, PART1_FRAMES, Part1Full, PART1_FULL_FRAMES } from "./v02/Part1";
 import { LighthouseFull, FULL_FRAMES, LighthousePart1, V03_FRAMES } from "./v03/Part1";
 import { LighthousePart2, P2_FRAMES } from "./v04/Part2";
+import { LighthousePart3, P3_FRAMES } from "./v05/Part3";
 import { LighthouseCover } from "./v03/Cover";
 import { ForestCover } from "./covers/ForestCover";
 
@@ -33,6 +34,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Lighthouse-Cover" component={LighthouseCover} width={1080} height={1920} fps={30} durationInFrames={1} />
     {/* v04 · the lighthouse, part 2 */}
     <Composition id="FA-Lighthouse-Ep2" component={LighthousePart2} width={1080} height={1920} fps={30} durationInFrames={P2_FRAMES} />
+    <Composition id="FA-Lighthouse-Ep3" component={LighthousePart3} width={1080} height={1920} fps={30} durationInFrames={P3_FRAMES} />
     {/* main character drawn in code: sheet (still) + 6 s animated preview */}
     <Composition id="Hero-Sheet" component={HeroSheet} width={2200} height={1100} fps={30} durationInFrames={1} />
     <Composition id="Hero-Preview" component={HeroPreview} width={1080} height={1920} fps={30} durationInFrames={180} />

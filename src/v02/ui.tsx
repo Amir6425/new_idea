@@ -84,7 +84,7 @@ export const Captions: React.FC<{ y?: number; size?: number; chunks?: Word[][] }
         const ws = spring({ frame: f - Math.round((w.t - 0.03) * fps), fps, config: { damping: 12, stiffness: 260 } });
         return (
           <span key={i} style={{ fontFamily: FONT_NUM, fontSize: size, lineHeight: 1.3, display: "inline-block", whiteSpace: "nowrap",
-            color: active ? "#FFD23F" : "#F4EAD5", transform: `scale(${active ? 1 + 0.08 * ws : 1})`,
+            color: active ? ((w as Word & { red?: boolean }).red ? "#FF5A4F" : "#FFD23F") : "#F4EAD5", transform: `scale(${active ? 1 + 0.08 * ws : 1})`,
             textShadow: `0 4px 0 rgba(0,0,0,.55), 0 0 22px rgba(0,0,0,.85)${active ? ", 0 0 24px #FFD23F66" : ""}` }}>{w.w}</span>
         );
       })}
