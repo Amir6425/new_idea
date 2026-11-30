@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { LighthousePart3, P3_POLL } from "../v05/Part3";
+import { LighthousePart2, P2_POLL } from "../v04/Part2";
 import { Brand, KeyholeMark } from "./Watermark";
 
 // preview: part 3 with the watermark on top
@@ -16,5 +17,13 @@ export const MarkSheet: React.FC = () => (
   <AbsoluteFill style={{ flexDirection: "row" }}>
     <AbsoluteFill style={{ width: 540, background: "#111", alignItems: "center", justifyContent: "center" }}><KeyholeMark h={400} /></AbsoluteFill>
     <AbsoluteFill style={{ left: 540, width: 540, background: "#ddd", alignItems: "center", justifyContent: "center" }}><KeyholeMark h={400} color="#222" /></AbsoluteFill>
+  </AbsoluteFill>
+);
+
+// part 2 (final cut) with the watermark
+export const Ep2Branded: React.FC = () => (
+  <AbsoluteFill>
+    <LighthousePart2 />
+    <Brand until={P2_POLL} />
   </AbsoluteFill>
 );

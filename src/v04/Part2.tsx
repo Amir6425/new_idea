@@ -20,6 +20,8 @@ const CHUNKS = timing.chunks as W[][];
 const GROUPS = timing.groups as Grp[];
 export const P2_TOTAL = timing.total as number;
 export const P2_FRAMES = Math.ceil(P2_TOTAL * 30);
+// start of the poll card (same as cut "o" below) — the watermark stays off the card
+export const P2_POLL = (() => { const gs = timing.groups as Grp[]; const i = gs.findIndex((x) => x.name === "freeze"); return Math.min(gs[i].t1 + 0.55, gs[i + 1].t0 - 0.15); })();
 const g = (n: string) => GROUPS.find((x) => x.name === n)!;
 const at = (w: string, n = 0) => WORDS.filter((x) => x.w === w)[n].t;
 const cutAfter = (n: string) => {
