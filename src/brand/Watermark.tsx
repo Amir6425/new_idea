@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, interpolate, random, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONT_LATIN } from "../fonts";
 
 // Raze.Dastan watermark — drawn in code from the page logo: a keyhole with a hatted figure standing in it.
@@ -36,12 +36,8 @@ export const Watermark: React.FC<{ opacity?: number; x?: number; y?: number; siz
   </div>
 );
 
-// Two layers, on a 20 s cycle:
-//  · logo + page name, top-left, 5 s on / 15 s off, always the same spot (skipped while something important is in that corner)
-//  · page name alone, 5 s, every 20 s (halfway between the logo appearances), at a random safe spot —
-//    never on the captions/speaker tag (bottom centre), the HUD (top right), the app buttons (right edge), faces or the poll card
-export const CYCLE = 20, ON = 5, LOGO_AT = 1, NAME_AT = 11;
-const NAME_SPOTS: [number, number][] = [[50, 520], [50, 760], [50, 1150], [60, 1290], [600, 1260], [420, 1290]];
+// logo + page name, top-left: 5 s on / 15 s off, always the same spot (skipped while something important is in that corner; none on the poll card)
+export const CYCLE = 20, ON = 5, LOGO_AT = 1;
 const winAlpha = (t: number, start: number) => {
   const k = t - start;
   if (k < 0) return { i: -1, a: 0 };
@@ -52,20 +48,8 @@ export const Brand: React.FC<{ until?: number; hide?: [number, number][]; opacit
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = f / fps;
-  if (t >= until) return null;
   const logo = winAlpha(t, LOGO_AT);
-  const logoStart = LOGO_AT + logo.i * CYCLE;
-  const logoHidden = hide.some(([a, b]) => logoStart < b && logoStart + ON > a);
-  const name = winAlpha(t, NAME_AT);
-  const nameStart = NAME_AT + name.i * CYCLE;
-  const [nx, ny] = NAME_SPOTS[Math.floor(random(`spot${name.i}`) * NAME_SPOTS.length)];
-  return (
-    <AbsoluteFill style={{ pointerEvents: "none" }}>
-      {logo.a > 0 && !logoHidden && <Watermark opacity={opacity * logo.a} x={50} y={200} size={52} />}
-      {name.a > 0 && nameStart + ON <= until && (
-        <div style={{ position: "absolute", left: nx, top: ny, opacity: opacity * name.a, fontFamily: FONT_LATIN, fontSize: 30, color: "#F4EAD5", direction: "ltr",
-          filter: "drop-shadow(0 2px 6px rgba(0,0,0,.6))" }}>Raze.Dastan</div>
-      )}
-    </AbsoluteFill>
-  );
+  const start = LOGO_AT + logo.i * CYCLE;
+  if (logo.a <= 0 || start + ON > until || hide.some(([a, b]) => start < b && start + ON > a)) return null;
+  return <Watermark opacity={opacity * logo.a} x={50} y={200} size={52} />;
 };
