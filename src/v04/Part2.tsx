@@ -104,7 +104,7 @@ const ShotShip: React.FC = () => {
 };
 
 // ── Ahmad's portrait on the wall (zoom variant for "this cap")
-const ShotPortrait: React.FC<{ from: number; zoomCap?: boolean }> = ({ from, zoomCap }) => {
+export const ShotPortrait: React.FC<{ from: number; zoomCap?: boolean }> = ({ from, zoomCap }) => {
   const { t } = useT();
   const z = interpolate(t, [from, from + 3.2], [1, zoomCap ? 1.9 : 1.12], { ...clamp, easing: Easing.inOut(Easing.quad) });
   return (

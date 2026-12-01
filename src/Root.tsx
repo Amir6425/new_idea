@@ -10,6 +10,7 @@ import { LighthousePart2, P2_FRAMES } from "./v04/Part2";
 import { LighthousePart3, P3_FRAMES } from "./v05/Part3";
 import { BrandPreview, Ep2Branded, Ep3Branded, MarkSheet } from "./brand/Preview";
 import { EpisodeStill, LighthouseTeaser, TEASER_FRAMES } from "./teaser/Teaser";
+import { LighthousePart4, P4_FRAMES } from "./v06/Part4";
 import { LighthouseCover } from "./v03/Cover";
 import { ForestCover } from "./covers/ForestCover";
 
@@ -42,6 +43,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="FA-Lighthouse-Ep3-Brand" component={Ep3Branded} width={1080} height={1920} fps={30} durationInFrames={P3_FRAMES} />
     <Composition id="Lighthouse-Teaser" component={LighthouseTeaser} width={1080} height={1920} fps={30} durationInFrames={TEASER_FRAMES} />
     <Composition id="Episode-Still" component={EpisodeStill} width={1080} height={1920} fps={30} durationInFrames={1} defaultProps={{ ep: 1, t: 1.5 }} />
+    <Composition id="FA-Lighthouse-Ep4" component={LighthousePart4} width={1080} height={1920} fps={30} durationInFrames={P4_FRAMES} />
     <Composition id="Mark-Sheet" component={MarkSheet} width={1080} height={600} fps={30} durationInFrames={1} />
     {/* main character drawn in code: sheet (still) + 6 s animated preview */}
     <Composition id="Hero-Sheet" component={HeroSheet} width={2200} height={1100} fps={30} durationInFrames={1} />

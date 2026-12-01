@@ -33,7 +33,7 @@ const blinkAt = (t: number, times: number[]) => Math.max(0, ...times.map((b) => 
 const fa = (s: string | number) => String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d]);
 
 // ── the keeper's room (same room as parts 1–2). Extras: hold = holding the rules sheet up to the lamp; noteOn = sheet on the wall
-const Room: React.FC<{
+export const Room: React.FC<{
   expr?: Expression; reach?: number; level?: number; day?: boolean; dim?: number; push?: [number, number, number, number]; origin?: string;
   look?: { x: number; y: number }; hold?: number; noteOn?: boolean; sweat?: number;
 }> = ({ expr = "neutral", reach = 0, level = 0, day, dim = 0, push = [0, 1, 1, 1], origin = "40% 55%", look, hold = 0, noteOn = true, sweat = 0 }) => {
@@ -144,7 +144,7 @@ const ShotJournal3: React.FC = () => {
 };
 
 // ── the lighthouse on its rock, rain, dusk falling (fades in from black, like the reference)
-const ShotExterior: React.FC<{ from: number }> = ({ from }) => {
+export const ShotExterior: React.FC<{ from: number }> = ({ from }) => {
   const { t } = useT();
   const black = interpolate(t, [from, from + 0.7], [1, 0], clamp);
   const push = interpolate(t, [from, from + 2.5], [1, 1.05], clamp);
