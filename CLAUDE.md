@@ -12,3 +12,4 @@
 - «رفرنس جدید قسمت اول» یعنی ویدیوی `uploads/references/part1_reference.mp4` (داستان نگهبان فانوس دریایی، ~۹۶ ثانیه). متن انگلیسی‌اش: `uploads/references/part1_reference_transcript.txt`، فریم‌ها: `uploads/references/part1_reference_frames.jpg`. کاربر می‌خواهد همین ویدیو را دقیقاً به فارسی بسازد.
 - «رفرنس قسمت دوم» یعنی ویدیوی `uploads/references/part2_reference.mp4` (ادامه‌ی داستان فانوس، ~۹۶ ثانیه). متن: `uploads/references/part2_reference_transcript.txt`، فریم‌ها: `uploads/references/part2_reference_frames.jpg`.
 - «رفرنس قسمت سوم» یعنی ویدیوی `uploads/references/part3_reference.mp4` (ادامه‌ی داستان فانوس، ~۱۰۵ ثانیه). متن: `uploads/references/part3_reference_transcript.txt`، فریم‌ها: `uploads/references/part3_reference_frames.jpg`.
+- «رفرنس قسمت چهارم» یعنی ویدیوی `uploads/references/part4_reference.mp4` (ادامه‌ی داستان فانوس، ~۱۰۴ ثانیه). متن: `uploads/references/part4_reference_transcript.txt`، فریم‌ها: `uploads/references/part4_reference_frames.jpg`.

@@ -1,0 +1,20 @@
+Part 4 reference — dialogue (Whisper large-v3) + on-screen text from the frame sheet (~104 s)
+[00:01] NARRATOR: You waited for noon. At noon, you told Moss everything.
+[00:08] MOSS · RADIO: Last night? I was asleep, kid. I never heard a thing.
+[00:13] MOSS · RADIO: A month ago, Harlan called me. At night. Said he was staying. I came anyway. He was gone.   (Harlan's portrait)
+[00:21] NARRATOR: If it wasn't Moss who spoke, then what was it?
+[00:26] MOSS · RADIO: Anyway, big storm tonight. If the generator dies — it's older than me, kid.   (the generator: flywheel, green housing)
+[00:32] MOSS · RADIO: Sometimes it starts, sometimes it doesn't. There's kerosene in the cellar. Harlan kept it there.
+[00:39] NARRATOR: The cellar. Right under your room. Inside the tower.   (cut-away: room above, ladder down to a cellar of red KEROSENE cans)
+[00:49] NARRATOR: 99. The wind was louder up here.   (stairs, step counter 96 → 99, feet on 98/99)
+[00:55] NARRATOR: Dusk. The light is on.   (lens room, 6:40 PM, LIGHT: OFF → ON)
+[00:58] NARRATOR: The storm came, just like Moss said.   (lighthouse in heavy rain, 2:00 AM)
+[01:06] NARRATOR: And then, the light went out.   (2:40 AM, generator in the dark, lens dark, LIGHT: OFF, rule 1 banner "The light must burn from dusk to dawn. Always.")
+[01:15] NARRATOR: A ship, heading straight for the rocks.   (porthole: cargo ship in the storm)
+[01:19] NARRATOR: And now, the knocking doesn't stop.   (2:41 AM, the door)
+[01:23] NARRATOR: Something is coming. It's climbing the outside of the tower.   (lighthouse exterior, dark)
+[01:28] NARRATOR: The generator might start. Or it might not.   (split: generator above / cellar below — label "GENERATOR · MIGHT START")
+[01:31] NARRATOR: The kerosene will work, but the lamp is 99 steps up.   (label "KEROSENE · 99 STEPS UP")
+[01:36] NARRATOR: How do you bring back the light?
+End card: "2:41 AM. NO POWER. NO TIME. — HOW DO YOU BRING BACK THE LIGHT?" [RESTART THE GENERATOR] [GO TO THE CELLAR] · "Comment your choice · majority decides what happens next" · pill "Follow to see what happens next"
+HUD: "DAY 4" 12:00 PM, "LIGHT: OFF - DAYTIME", "SHIPS SAVED: 1" · "NIGHT 4/7" 6:40 PM / 2:00 AM / 2:40 AM / 2:41 AM, LIGHT: ON → OFF (red)
