@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, interpolate, random, Sequence, spring, staticFile, useVideoConfig } from "remotion";
 import { FONT_NUM, FONT_TEXT } from "../fonts";
 import { Expression, Hero } from "../characters/Hero";
-import { Captions, clamp, Grain, useT, Vignette, Word } from "../v02/ui";
+import { BareCtx, Captions, clamp, Grain, useT, Vignette, Word } from "../v02/ui";
 import { L } from "../v03/world";
 import { NightHud, OilLamp, Porthole, Radio, RulesSheet, SourceTag, StoneWall, WallNote } from "../v03/interior";
 import { AhmadFigure, AhmadPortrait, Bed, CargoShip, HandLantern, JournalPage } from "./objects";
@@ -423,6 +423,7 @@ const useLevel = (sp: string) => {
 
 export const LighthousePart2: React.FC = () => {
   const { t } = useT();
+  const bare = React.useContext(BareCtx);
   const { fps } = useVideoConfig();
   const s = (x: number) => Math.round(x * fps);
   const lvW = useLevel("w"), lvB = useLevel("b");
@@ -466,11 +467,12 @@ export const LighthousePart2: React.FC = () => {
         <Poll2 k={spring({ frame: Math.round((t - C.o) * fps), fps, config: { damping: 14 } })} />
       </Shot>
       <Grain />
-      {showHud && <NightHud label={hud.label} time={hud.time} ampm={hud.ampm} light={hud.light} lightOn={hud.on} ships={hud.ships}
+      {!bare && showHud && <NightHud label={hud.label} time={hud.time} ampm={hud.ampm} light={hud.light} lightOn={hud.on} ships={hud.ships}
         shipsPop={t < at("سالم.") ? 1 : spring({ frame: Math.round((t - at("سالم.")) * fps), fps, config: { damping: 14, stiffness: 90 }, durationInFrames: 42 })} />}
-      {tagText && <SourceTag text={tagText} />}
+      {!bare && tagText && <SourceTag text={tagText} />}
       <Captions chunks={CHUNKS} y={t >= C.o ? 1420 : 1490} />
 
+      {!bare && (<>
       <Audio src={staticFile("voice/v04_part2.wav")} />
       <Audio src={staticFile("sfx/rain.wav")} loop volume={(fr) => {
         const tt = fr / fps;
@@ -494,6 +496,7 @@ export const LighthousePart2: React.FC = () => {
       {[0, 1, 2, 3].map((i) => <Sequence key={i} from={s(C.l + i * 0.45)}><Audio src={staticFile("sfx/step.wav")} volume={0.3} /></Sequence>)}
       <Sequence from={s(C.l)}><Audio src={staticFile("sfx/wind.wav")} volume={0.22} /></Sequence>
       <Sequence from={s(faceT)}><Audio src={staticFile("sfx/impact.wav")} volume={0.3} /></Sequence>
+      </>)}
     </AbsoluteFill>
   );
 };

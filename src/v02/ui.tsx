@@ -11,6 +11,8 @@ export const TOTAL = timing.total as number;
 export const at = (w: string, n = 0) => CHUNKS.flat().filter((x) => x.w === w)[n].t;
 export const atIn = (words: Word[], w: string, n = 0) => words.filter((x) => x.w === w)[n].t;
 
+// inside a teaser/trailer the episode scenes are reused without their own audio, captions and HUD
+export const BareCtx = React.createContext(false);
 export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 export const useT = () => {
   const f = useCurrentFrame();
@@ -67,6 +69,8 @@ export const DayBadge: React.FC<{ text: string }> = ({ text }) => (
 // ── captions: max 3 words, bottom, spoken word yellow / others cream (RTL)
 export const Captions: React.FC<{ y?: number; size?: number; chunks?: Word[][] }> = ({ y = 1490, size = 64, chunks = CHUNKS }) => {
   const { t, f, fps } = useT();
+  const bare = React.useContext(BareCtx);
+  if (bare) return null;
   const idx = chunks.findIndex((c, i) => {
     const next = chunks[i + 1];
     const stop = Math.min(next ? next[0].t - 0.04 : Infinity, c[c.length - 1].end + 0.5);

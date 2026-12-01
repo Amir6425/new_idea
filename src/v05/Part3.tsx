@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, interpolate, random, Sequence, spring, staticFile, useVideoConfig } from "remotion";
 import { FONT_NUM, FONT_TEXT } from "../fonts";
 import { Expression, Hero } from "../characters/Hero";
-import { Captions, clamp, Grain, useT, Vignette, Word } from "../v02/ui";
+import { BareCtx, Captions, clamp, Grain, useT, Vignette, Word } from "../v02/ui";
 import { Beam, DockPlanks, L, Lighthouse, Rain, Sea, Sky } from "../v03/world";
 import { NightHud, OilLamp, Porthole, Radio, RULES, RulesSheet, SourceTag, StoneWall, WallNote } from "../v03/interior";
 import { JournalPage } from "../v04/objects";
@@ -274,6 +274,7 @@ const useLevel = (sp: string) => {
 
 export const LighthousePart3: React.FC = () => {
   const { t } = useT();
+  const bare = React.useContext(BareCtx);
   const { fps } = useVideoConfig();
   const s = (x: number) => Math.round(x * fps);
   const lvB = useLevel("b"), lvY = useLevel("y");
@@ -331,10 +332,11 @@ export const LighthousePart3: React.FC = () => {
         <Poll3 k={spring({ frame: Math.round((t - P) * fps), fps, config: { damping: 14 } })} />
       </Shot>
       <Grain />
-      {showHud && <NightHud label={hud.label} time={hud.time} ampm={hud.ampm} light={hud.light} lightOn={hud.on} ships={1} />}
-      {tagText && <SourceTag text={tagText} />}
+      {!bare && showHud && <NightHud label={hud.label} time={hud.time} ampm={hud.ampm} light={hud.light} lightOn={hud.on} ships={1} />}
+      {!bare && tagText && <SourceTag text={tagText} />}
       <Captions chunks={CHUNKS} y={t >= P ? 1420 : 1490} />
 
+      {!bare && (<>
       <Audio src={staticFile("voice/v05_part3.wav")} />
       <Audio src={staticFile("sfx/rain.wav")} loop volume={(fr) => {
         const tt = fr / fps;
@@ -360,6 +362,7 @@ export const LighthousePart3: React.FC = () => {
       <Sequence from={s(radioOnT - 0.05)}><Audio src={staticFile("sfx/squelch.wav")} volume={0.6} /></Sequence>
       <Sequence from={s(R2)}><Audio src={staticFile("sfx/impact.wav")} volume={0.28} /></Sequence>
       <Sequence from={s(R5)}><Audio src={staticFile("sfx/impact.wav")} volume={0.3} /></Sequence>
+      </>)}
     </AbsoluteFill>
   );
 };

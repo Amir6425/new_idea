@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, interpolate, random, Sequence, spring, staticFile, useVideoConfig } from "remotion";
 import { FONT_NUM } from "../fonts";
 import { Hero } from "../characters/Hero";
-import { atIn, Captions, clamp, Grain, useT, Vignette, Word } from "../v02/ui";
+import { atIn, BareCtx, Captions, clamp, Grain, useT, Vignette, Word } from "../v02/ui";
 import { Beam, Boat, DockPlanks, L, Lighthouse, Rain, Sea, Sky } from "./world";
 import timing from "./timing.json";
 import { B_TOTAL, LighthousePartB } from "./PartB";
@@ -181,6 +181,7 @@ const Shot: React.FC<{ from: number; to: number; children: React.ReactNode }> = 
 
 export const LighthousePart1: React.FC = () => {
   const { fps } = useVideoConfig();
+  const bare = React.useContext(BareCtx);
   const s = (x: number) => Math.round(x * fps);
   const { t } = useT();
   const fadeIn = interpolate(t, [0, 0.4], [0, 1], clamp);
@@ -191,10 +192,11 @@ export const LighthousePart1: React.FC = () => {
         <Shot from={CUT1} to={CUT2}><ShotDock /></Shot>
         <Shot from={CUT2} to={99}><ShotDoor /></Shot>
         <Grain />
-        <SpeakerTag />
+        {!bare && <SpeakerTag />}
         <Captions chunks={CHUNKS} />
       </AbsoluteFill>
 
+      {!bare && (<>
       <Audio src={staticFile("voice/v03_part1_a.wav")} />
       <Audio src={staticFile("sfx/rain.wav")} volume={0.16} />
       <Audio src={staticFile("sfx/waves.wav")} volume={(fr) => (fr / fps < CUT2 ? 0.35 : 0.12)} />
@@ -203,6 +205,7 @@ export const LighthousePart1: React.FC = () => {
         <Sequence key={i} from={s(CUT2 + 0.05 + i * 0.4)}><Audio src={staticFile("sfx/step.wav")} volume={0.35} /></Sequence>
       ))}
       <Sequence from={s(at("غیبش") - 0.05)}><Audio src={staticFile("sfx/creak.wav")} volume={0.5} /></Sequence>
+      </>)}
     </AbsoluteFill>
   );
 };
