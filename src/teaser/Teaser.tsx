@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, spring, staticFile, useVideoConfig } from "remotion";
-import { FONT_NUM, FONT_TEXT } from "../fonts";
+import { FONT_LATIN, FONT_NUM, FONT_TEXT } from "../fonts";
 import { Hero } from "../characters/Hero";
 import { BareCtx, Captions, clamp, Grain, useT, Vignette, Word } from "../v02/ui";
 import { Beam, Lighthouse, Rain, Sea, Sky } from "../v03/world";
@@ -127,7 +127,61 @@ const Menu: React.FC<{ from: number }> = ({ from }) => {
           <Cursor press={press} />
         </div>
       )}
-      <AbsoluteFill style={{ background: "black", opacity: interpolate(t, [CUES.black - 0.45, CUES.black], [0, 1], clamp) }} />
+    </AbsoluteFill>
+  );
+};
+
+// closing: the page's profile, like on a phone — the cursor taps «فالو»
+const Profile: React.FC<{ from: number }> = ({ from }) => {
+  const { t, f, fps } = useT();
+  const inK = spring({ frame: f - Math.round(from * fps), fps, config: { damping: 16 } });
+  const fl = CUES.follow;
+  const c = interpolate(t, [fl - 1.5, fl - 0.2], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const btn = { x: 160, y: 880, w: 760, h: 100 };
+  const away = interpolate(t, [fl + 0.35, fl + 0.9], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  const cx = interpolate(c, [0, 1], [900, btn.x + btn.w * 0.55]) + 90 * away, cy = interpolate(c, [0, 1], [1750, btn.y + btn.h * 0.45]) + 150 * away;
+  const press = interpolate(t, [fl - 0.06, fl, fl + 0.14], [0, 1, 0], clamp);
+  const done = t >= fl;
+  const pop = spring({ frame: f - Math.round(fl * fps), fps, config: { damping: 10 } });
+  const ripple = interpolate(t, [fl, fl + 0.5], [0, 1], clamp);
+  const glow = 0.5 + 0.5 * Math.sin(t * 3);
+  return (
+    <AbsoluteFill style={{ background: "#0b0b0e", direction: "rtl", opacity: inK, transform: `translateY(${(1 - inK) * 60}px) scale(${0.96 + 0.04 * inK})` }}>
+      {/* top bar */}
+      <div style={{ position: "absolute", top: 110, left: 60, right: 60, height: 70, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ fontFamily: FONT_LATIN, fontSize: 44, color: "white", direction: "ltr" }}>Raze.Dastan</div>
+        <svg width={36} height={36} viewBox="0 0 24 24" style={{ position: "absolute", left: 0 }}><path d="M15 4 L7 12 L15 20" stroke="white" strokeWidth={2.6} fill="none" strokeLinecap="round" /></svg>
+      </div>
+      {/* avatar with the logo, red-gold ring */}
+      <div style={{ position: "absolute", left: 540 - 165, top: 260, width: 330, height: 330, borderRadius: "50%", padding: 9,
+        background: "conic-gradient(from 200deg, #ffb347, #c0392b, #7a1010, #ffb347)", boxShadow: `0 0 ${40 + 30 * glow}px rgba(192,57,43,.45)` }}>
+        <div style={{ width: "100%", height: "100%", borderRadius: "50%", border: "8px solid #0b0b0e", overflow: "hidden", boxSizing: "border-box", background: "#050505" }}>
+          <Img src={staticFile("brand/logo.png")} style={{ width: "100%", height: "100%", objectFit: "cover", transform: "scale(1.25)" }} />
+        </div>
+      </div>
+      <div style={{ position: "absolute", top: 625, width: "100%", textAlign: "center", fontFamily: FONT_NUM, fontSize: 58, color: "white" }}>رازِ داستان</div>
+      <div style={{ position: "absolute", top: 712, width: "100%", textAlign: "center", fontFamily: FONT_LATIN, fontSize: 30, color: "rgba(255,255,255,.55)", direction: "ltr" }}>@Raze.Dastan</div>
+      <div style={{ position: "absolute", top: 770, width: "100%", textAlign: "center", fontFamily: FONT_TEXT, fontSize: 32, color: "rgba(255,255,255,.85)" }}>داستان‌های رازآلود · قسمت به قسمت</div>
+      {/* follow button */}
+      <div style={{ position: "absolute", left: btn.x, top: btn.y, width: btn.w, height: btn.h, borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center",
+        background: done ? "#2a2d36" : "#0095f6", transform: `scale(${(1 - 0.05 * press) * (done ? 0.94 + 0.06 * pop : 1)})`, boxShadow: done ? "none" : "0 10px 30px rgba(0,149,246,.35)",
+        fontFamily: FONT_NUM, fontSize: 46, color: "white" }}>
+        {done ? "فالو شد ✓" : "فالو"}
+      </div>
+      {/* posts: the three episodes */}
+      {EPS.map((e, i) => (
+        <div key={i} style={{ position: "absolute", top: 1040, right: 20 + i * 352, width: 344, height: 344, overflow: "hidden", background: "#000" }}>
+          <Img src={staticFile(e.img)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <div style={{ position: "absolute", right: 12, bottom: 10, padding: "2px 12px", borderRadius: 8, background: "rgba(0,0,0,.65)", color: "white", fontFamily: FONT_NUM, fontSize: 26 }}>{e.title}</div>
+        </div>
+      ))}
+      {t > fl - 1.6 && (
+        <div style={{ position: "absolute", left: cx, top: cy, direction: "ltr" }}>
+          {ripple > 0 && ripple < 1 && <div style={{ position: "absolute", left: 8 - 70 * ripple, top: 6 - 70 * ripple, width: 140 * ripple, height: 140 * ripple, borderRadius: "50%", border: "4px solid rgba(255,255,255,.9)", opacity: 1 - ripple }} />}
+          <Cursor press={press} />
+        </div>
+      )}
+      <AbsoluteFill style={{ background: "black", opacity: interpolate(t, [CUES.black - 0.5, CUES.black], [0, 1], clamp) }} />
     </AbsoluteFill>
   );
 };
@@ -169,10 +223,12 @@ export const LighthouseTeaser: React.FC = () => {
         <AbsoluteFill style={{ opacity: interpolate(t, [CUES.climax - 0.12, CUES.climax + 0.05, CUES.menu - 0.3, CUES.menu], [0, 1, 1, 0], clamp) }}><PullBack from={CUES.climax} /></AbsoluteFill>
       )}
       {/* 6 · episode list */}
-      {t >= CUES.menu - 0.1 && <AbsoluteFill style={{ opacity: interpolate(t, [CUES.menu - 0.1, CUES.menu + 0.2], [0, 1], clamp) }}><Menu from={CUES.menu} /></AbsoluteFill>}
+      {t >= CUES.menu - 0.1 && t < CUES.profile + 0.5 && <AbsoluteFill style={{ opacity: interpolate(t, [CUES.menu - 0.1, CUES.menu + 0.2], [0, 1], clamp) }}><Menu from={CUES.menu} /></AbsoluteFill>}
+      {/* 7 · the page: «برای دیدنِ همه‌ی قسمت‌ها، وارد پیجِ رازِ داستان شو.» → follow */}
+      {t >= CUES.profile && <Profile from={CUES.profile} />}
       {t < CUES.menu && <Grain />}
       {tagText && <SourceTag text={tagText} />}
-      <Captions chunks={CHUNKS} />
+      <Captions chunks={CHUNKS} y={t >= CUES.profile ? 1640 : 1490} />
       <Brand until={CUES.menu} cycle={15} />
 
       <Audio src={staticFile("teaser/vo.wav")} volume={1.0} />
@@ -186,6 +242,8 @@ export const LighthouseTeaser: React.FC = () => {
       <Sequence from={s(CUES.climax)}><Audio src={staticFile("sfx/thunder.wav")} volume={0.5} /></Sequence>
       <Sequence from={s(CUES.climax + 0.2)}><Audio src={staticFile("sfx/wind.wav")} volume={0.25} /></Sequence>
       <Sequence from={s(CUES.menu + 1.95)}><Audio src={staticFile("sfx/tick.wav")} volume={0.9} /></Sequence>
+      <Sequence from={s(CUES.profile - 0.3)}><Audio src={staticFile("sfx/whoosh.wav")} volume={0.35} /></Sequence>
+      <Sequence from={s(CUES.follow)}><Audio src={staticFile("sfx/tick.wav")} volume={0.9} /></Sequence>
     </AbsoluteFill>
   );
 };
