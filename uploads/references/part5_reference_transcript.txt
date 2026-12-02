@@ -1,0 +1,24 @@
+Part 5 reference — dialogue (Whisper large-v3) + on-screen text from frame sheets (~124 s; the end card is silent, Whisper's last lines after 2:00 are noise)
+[00:00] NARRATOR: You chose to go to the cellar.   (split screen generator / kerosene → cellar, 2:41 AM)
+[00:06] NARRATOR: One can, then the stairs.   (keeper grabs a red kerosene can)
+[00:12] NARRATOR: One hundred.   (step counter reaches 100, in red; rule 4 banner "99 steps to the lamp. If you count 100, go back down.")
+[00:20] NARRATOR: You went back down, all the way.   (keeper walks back down the stairs)
+[00:24] NARRATOR: The generator, your last chance.   (2:57 AM, generator in the dark)
+[00:34] NARRATOR: The light came back. The ship didn't.   (2:58 AM, lighthouse lights up; wreck on the rocks; HUD "SHIPS LOST: 1")
+[00:38] MOSS · RADIO: A hundred steps? Harlan said that once, years ago.   (DAY 5, 12:00 PM)
+[00:44] MOSS · RADIO: He wrote everything down, every night. His first logbook should still be in the cellar.
+[00:50] MOSS · RADIO: And kid, if that generator dies again, his old burner is still up top.
+[00:55] NARRATOR: Behind the cans, a box.   (cellar, a small box behind the kerosene cans)
+[01:00] NARRATOR: Harlan's first journal. He copied the rules on page one.   (journal "H. HARLAN · KEEPER'S LOG — 1994": rules 1–5, rule 5 readable: "Never let anyone out there in." + red note "A hundred steps means it's on the tower." + "The light isn't just for the ships. It's for them.")
+[01:08] NARRATOR: Thirty years later, he crossed it out.   (close-up: rule 5 highlighted, "RULE 5" tag)
+[01:13] NARRATOR: This time, ninety-nine.   (stairs, 98 → 99)
+[01:16] NARRATOR: Dusk. The light is on.   (NIGHT 5/7 6:12 PM, lighthouse lit)
+[01:23] NARRATOR: Two fifteen. The generator died again.   (2:15 AM, room → generator dark)
+[01:30] NARRATOR: The burner is your last hope, now.   (keeper climbs the stairs carrying a red can, 94 → 99)
+[01:35] NARRATOR: Ninety-nine. You're safe.
+[01:39] NARRATOR: There has never been a door here.   (2:17 AM lens room, dark; a door that wasn't there, light under it; switch "OFF")
+[01:43] HARLAN'S VOICE (behind the door): Kid, it's me. Don't light it. The burner's cracked. It'll go up like a torch.
+[01:50] HARLAN'S VOICE: Let me in, kid. I'll fix it. I know where the crack is.
+[01:57] NARRATOR: Do you open the door?
+End card: "2:17 AM. HARLAN IS AT THE DOOR. — WHAT DO YOU DO?" [OPEN THE DOOR] [LIGHT THE LAMP] · "Comment your choice · majority decides what happens next" · pill "Follow to see what happens on Night 6"
+HUD: NIGHT 4/7 2:41 / 2:57 / 2:58 AM (LIGHT: OFF → ON) · DAY 5 12:00 PM · NIGHT 5/7 6:12 PM / 2:15 / 2:17 AM · SHIPS SAVED: 1 · SHIPS LOST: 1 (red, new)
