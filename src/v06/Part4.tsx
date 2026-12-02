@@ -272,7 +272,7 @@ export const LighthousePart4: React.FC = () => {
   const St = cutAfter("storm"), Ge = cutAfter("gen"), Ke = cutAfter("kero"), Ce = cutAfter("cellar");
   const nn = g("ninety"), Ex = Ce + 1.9, Sx = g("dusk").t0 - 0.15, Du = cutAfter("dusk");
   const So = g("storm2"), StE = So.t1 + 0.9;
-  const offT = at("خاموش", 1), OutE = cutAfter("out");
+  const offT = at("خاموش", 1), OutE = Math.min(offT + 0.7 + 2.7, g("ship").t0 - 0.15); // rule 1 stays ~2.5 s on screen
   const Sh = cutAfter("ship"), Kn = cutAfter("knock"), Cl = cutAfter("climb"), P = P4_POLL;
   const dieT = at("بعد…") - 0.3;
   const lensOn = at("روشنه.");
@@ -288,7 +288,7 @@ export const LighthousePart4: React.FC = () => {
   const tag = GROUPS.find((x) => x.sp !== "n" && t >= x.t0 - 0.1 && t < x.t1 + 0.4);
   const genRun = interpolate(t, [dieT, dieT + 1.6], [1, 0], clamp);
   const lensK = t < offT ? 1 : interpolate(t, [offT, offT + 0.08, offT + 0.16, offT + 0.26, offT + 0.45], [1, 0.25, 0.7, 0.1, 0], clamp);
-  const ruleK = spring({ frame: Math.round((t - offT - 0.9) * fps), fps, config: { damping: 13 } }) * (t > offT + 0.9 ? 1 : 0);
+  const ruleK = spring({ frame: Math.round((t - offT - 0.7) * fps), fps, config: { damping: 13 } }) * (t > offT + 0.7 ? 1 : 0);
   return (
     <AbsoluteFill style={{ background: "black" }}>
       {/* 1 · 3:21, the room goes dark */}
@@ -358,7 +358,7 @@ export const LighthousePart4: React.FC = () => {
         <Sequence from={s(StE)} durationInFrames={s(dieT - StE + 0.1)}><Audio src={staticFile("sfx/gen_run.wav")} loop volume={0.35} /></Sequence>
         <Sequence from={s(dieT)}><Audio src={staticFile("sfx/gen_die.wav")} volume={0.4} /></Sequence>
         <Sequence from={s(offT)}><Audio src={staticFile("sfx/switch_clunk.wav")} volume={0.5} /></Sequence>
-        <Sequence from={s(offT + 0.9)}><Audio src={staticFile("sfx/impact.wav")} volume={0.3} /></Sequence>
+        <Sequence from={s(offT + 0.7)}><Audio src={staticFile("sfx/impact.wav")} volume={0.3} /></Sequence>
         {knocks.map((k, i) => <Sequence key={i} from={s(k)}><Audio src={staticFile("sfx/knock1.wav")} volume={0.8} /></Sequence>)}
         <Sequence from={s(Kn)}><Audio src={staticFile("sfx/climb.wav")} volume={0.55} /></Sequence>
         <Sequence from={s(Cl)}><Audio src={staticFile("sfx/riser.wav")} volume={0.15} /></Sequence>
