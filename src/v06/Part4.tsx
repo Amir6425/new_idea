@@ -337,31 +337,31 @@ export const LighthousePart4: React.FC = () => {
 
       {!bare && (<>
         <Audio src={staticFile("voice/v06_part4.wav")} />
-        <Audio src={staticFile("sfx/rain.wav")} loop volume={(fr) => {
+        <Audio src={staticFile("sfx/p4/rain.wav")} loop volume={(fr) => {
           const tt = fr / fps;
           const day = interpolate(tt, [A - 0.3, A + 0.3, Ce - 0.3, Ce + 0.3], [0, 1, 1, 0], clamp);
           const storm = interpolate(tt, [Du - 0.5, Du + 0.5], [0, 1], clamp) * interpolate(tt, [P - 0.5, P + 0.5], [1, 0.4], clamp);
           return 0.07 - 0.05 * day + 0.12 * storm;
         }} />
-        <Audio src={staticFile("sfx/wind.wav")} loop volume={(fr) => interpolate(fr / fps, [Du - 0.5, Du + 0.5, P - 0.5, P + 0.5], [0, 0.18, 0.18, 0.06], clamp)} />
-        <Audio src={staticFile("sfx/drone2.wav")} volume={0.12} loop />
+        <Audio src={staticFile("sfx/p4/wind.wav")} loop volume={(fr) => interpolate(fr / fps, [Du - 0.5, Du + 0.5, P - 0.5, P + 0.5], [0, 0.18, 0.18, 0.06], clamp)} />
+        <Audio src={staticFile("sfx/p4/drone.wav")} volume={0.12} loop />
         {GROUPS.filter((x) => x.sp === "b").map((x, i) => (
           <React.Fragment key={i}>
-            <Sequence from={s(x.t0 - 0.15)}><Audio src={staticFile("sfx/squelch.wav")} volume={0.45} /></Sequence>
-            <Sequence from={s(x.t0 - 0.1)} durationInFrames={s(x.t1 - x.t0 + 0.3)}><Audio src={staticFile("sfx/static2.wav")} volume={0.08} /></Sequence>
-            <Sequence from={s(x.t1 + 0.1)}><Audio src={staticFile("sfx/squelch.wav")} volume={0.35} /></Sequence>
+            <Sequence from={s(x.t0 - 0.15)}><Audio src={staticFile("sfx/p4/squelch.wav")} volume={0.45} /></Sequence>
+            <Sequence from={s(x.t0 - 0.1)} durationInFrames={s(x.t1 - x.t0 + 0.3)}><Audio src={staticFile("sfx/p4/static.wav")} volume={0.08} /></Sequence>
+            <Sequence from={s(x.t1 + 0.1)}><Audio src={staticFile("sfx/p4/squelch.wav")} volume={0.35} /></Sequence>
           </React.Fragment>
         ))}
-        {new Array(6).fill(0).map((_, i) => <Sequence key={i} from={s(Ex + 0.1 + i * ((nn.t0 + 0.05 - Ex) / 5.5))}><Audio src={staticFile("sfx/step.wav")} volume={0.25} /></Sequence>)}
-        <Sequence from={s(at("غروب،"))}><Audio src={staticFile("sfx/switch_clunk.wav")} volume={0.7} /></Sequence>
-        {[So.t0 + 0.2, So.t0 + 1.9, So.t1 + 0.5, g("climb").t0 + 0.1].map((a, i) => <Sequence key={i} from={s(a)}><Audio src={staticFile("sfx/thunder.wav")} volume={0.6} /></Sequence>)}
-        <Sequence from={s(StE)} durationInFrames={s(dieT - StE + 0.1)}><Audio src={staticFile("sfx/gen_run.wav")} loop volume={0.35} /></Sequence>
-        <Sequence from={s(dieT)}><Audio src={staticFile("sfx/gen_die.wav")} volume={0.4} /></Sequence>
-        <Sequence from={s(offT)}><Audio src={staticFile("sfx/switch_clunk.wav")} volume={0.5} /></Sequence>
-        <Sequence from={s(offT + 0.7)}><Audio src={staticFile("sfx/impact.wav")} volume={0.3} /></Sequence>
-        {knocks.map((k, i) => <Sequence key={i} from={s(k)}><Audio src={staticFile("sfx/knock1.wav")} volume={0.8} /></Sequence>)}
-        <Sequence from={s(Kn)}><Audio src={staticFile("sfx/climb.wav")} volume={0.55} /></Sequence>
-        <Sequence from={s(Cl)}><Audio src={staticFile("sfx/riser.wav")} volume={0.15} /></Sequence>
+        {new Array(6).fill(0).map((_, i) => <Sequence key={i} from={s(Ex + 0.1 + i * ((nn.t0 + 0.05 - Ex) / 5.5))}><Audio src={staticFile("sfx/p4/step.wav")} volume={0.25} /></Sequence>)}
+        <Sequence from={s(at("غروب،"))}><Audio src={staticFile("sfx/p4/clunk.wav")} volume={0.7} /></Sequence>
+        {[So.t0 + 0.2, So.t0 + 1.9, So.t1 + 0.5, g("climb").t0 + 0.1].map((a, i) => <Sequence key={i} from={s(a)}><Audio src={staticFile("sfx/p4/thunder.wav")} volume={0.6} /></Sequence>)}
+        <Sequence from={s(StE)} durationInFrames={s(dieT - StE + 0.1)}><Audio src={staticFile("sfx/p4/gen_run.wav")} loop volume={0.35} /></Sequence>
+        <Sequence from={s(dieT)}><Audio src={staticFile("sfx/p4/gen_die.wav")} volume={0.4} /></Sequence>
+        <Sequence from={s(offT)}><Audio src={staticFile("sfx/p4/clunk.wav")} volume={0.5} /></Sequence>
+        <Sequence from={s(offT + 0.7)}><Audio src={staticFile("sfx/p4/impact.wav")} volume={0.3} /></Sequence>
+        {knocks.map((k, i) => <Sequence key={i} from={s(k)}><Audio src={staticFile("sfx/p4/knock.wav")} volume={0.8} /></Sequence>)}
+        <Sequence from={s(Kn)}><Audio src={staticFile("sfx/p4/climb.wav")} volume={0.55} /></Sequence>
+        <Sequence from={s(Cl)}><Audio src={staticFile("sfx/p4/riser.wav")} volume={0.15} /></Sequence>
       </>)}
     </AbsoluteFill>
   );
