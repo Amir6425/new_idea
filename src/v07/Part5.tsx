@@ -131,34 +131,45 @@ const ShotFeet: React.FC<{ from: number; n: number; dim?: number; banner?: numbe
 
 // ── the cellar: he climbs down the ladder / picks up a can / (day) a box behind the cans
 const WoodBox: React.FC<{ w: number }> = ({ w }) => (
-  <svg width={w} height={w * 0.8} viewBox="0 0 100 80">
-    <rect x={4} y={18} width={92} height={58} rx={4} fill="#7a5230" stroke={L} strokeWidth={4} />
-    <path d="M4 18 Q50 0 96 18 L96 30 L4 30 Z" fill="#8f6238" stroke={L} strokeWidth={4} />
-    <rect x={44} y={26} width={12} height={14} rx={2} fill="#c9a650" stroke={L} strokeWidth={2} />
-    {[40, 56].map((y) => <line key={y} x1={8} y1={y} x2={92} y2={y} stroke="#5e3f24" strokeWidth={3} />)}
+  <svg width={w} height={w * 0.95} viewBox="0 0 100 95">
+    <rect x={6} y={30} width={88} height={62} rx={3} fill="#8a5a32" stroke={L} strokeWidth={4} />
+    <path d="M2 18 L98 18 L94 36 L6 36 Z" fill="#a06a3c" stroke={L} strokeWidth={4} />
+    <rect x={18} y={22} width={64} height={9} rx={2} fill="#c0392b" stroke={L} strokeWidth={2} />
+    {[52, 70].map((y) => <line key={y} x1={10} y1={y} x2={90} y2={y} stroke="#6e4524" strokeWidth={3} />)}
+    <rect x={44} y={38} width={12} height={12} rx={2} fill="#c9a650" stroke={L} strokeWidth={2} />
   </svg>
 );
+// the cellar floor is at H-90; lower row of cans sits on the floor shelf, the box right next to them
+const CH = 1920, FLOOR = CH - 90, HW = 230, HFEET = ((904 + 90) * HW) / 400;
 const ShotCellar: React.FC<{ mode: "ladder" | "can" | "box"; from: number; to: number }> = ({ mode, from, to }) => {
   const { t } = useT();
-  const H = 1920;
-  const lad = interpolate(t, [from, from + 1.6], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) });
-  const grab = interpolate(t, [from + 0.9, from + 1.5], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
-  const zoom = mode === "box" ? interpolate(t, [from, to], [1.05, 1.75], { ...clamp, easing: Easing.inOut(Easing.quad) }) : mode === "can" ? interpolate(t, [from, to], [1.15, 1.25], clamp) : 1;
-  const origin = mode === "box" ? "47% 86%" : mode === "can" ? "60% 70%" : "70% 60%";
+  // ladder: climbs down to the floor. can: walks left to the lower row, crouches, lifts a can from the floor, stands up with it
+  const lad = interpolate(t, [from, from + 1.7], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  const walk = interpolate(t, [from + 0.05, from + 1.0], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  const crouch = interpolate(t, [from + 1.05, from + 1.4, from + 1.85, from + 2.25], [0, 1, 1, 0], clamp);
+  const lifted = t > from + 1.7;
+  const zoom = mode === "box" ? interpolate(t, [from, to], [1.0, 2.0], { ...clamp, easing: Easing.inOut(Easing.quad) }) : mode === "can" ? interpolate(t, [from, to], [1.12, 1.2], clamp) : 1.05;
+  const origin = mode === "box" ? "840px 2350px" : mode === "can" ? "52% 80%" : "70% 70%";
+  const hx = mode === "can" ? interpolate(walk, [0, 1], [740, 455]) : 750;
+  const top = FLOOR - HFEET;
   return (
     <AbsoluteFill style={{ background: "#141217", overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: origin }}>
-        <Cellar w={1080} h={H} lit={mode === "box" ? 0.95 : 0.7} />
-        {mode === "box" && <div style={{ position: "absolute", left: 520, top: H - 120 - 92 }}><WoodBox w={110} /></div>}
+        <Cellar w={1080} h={CH} lit={mode === "box" ? 0.95 : 0.72} />
+        {/* the box sits on the floor shelf, right of the lower cans (it's there from the first night) */}
+        <div style={{ position: "absolute", left: 636, top: CH - 120 - 98 }}><WoodBox w={104} /></div>
+        {/* the can he takes: the last one of the lower row, gone once lifted */}
+        {mode === "can" && lifted && <div style={{ position: "absolute", left: 104 + 4 * 104 - 2, top: CH - 120 - 130, width: 100, height: 130, background: "#1b1d26" }} />}
         {mode === "ladder" && (
-          <div style={{ position: "absolute", left: 1080 - 300 - 30, top: interpolate(lad, [0, 1], [380, 1120]) }}>
-            <Hero width={230} expression="neutral" look={{ x: -0.4, y: 0.3 }} step={Math.sin(t * 8) * (lad < 1 ? 0.8 : 0)} armL={{ shoulder: 150, elbow: 20 }} armR={{ shoulder: 150, elbow: 20 }} />
+          <div style={{ position: "absolute", left: 1080 - 300 - 30, top: interpolate(lad, [0, 1], [380, top]) }}>
+            <Hero width={HW} expression="neutral" look={{ x: -0.4, y: 0.3 }} step={lad < 1 ? Math.sin(t * 8) * 0.8 : 0} armL={{ shoulder: lad < 1 ? 150 : 10, elbow: lad < 1 ? 20 : 0 }} armR={{ shoulder: lad < 1 ? 150 : 10, elbow: lad < 1 ? 20 : 0 }} />
           </div>
         )}
         {mode === "can" && (
-          <div style={{ position: "absolute", left: 700, top: 1120 }}>
-            <Hero width={250} expression={grab > 0.5 ? "worried" : "neutral"} look={{ x: -1, y: 0.2 }} armL={{ shoulder: 10 + 40 * (1 - Math.abs(grab - 0.5) * 2), elbow: 10 }} armR={{ shoulder: 10, elbow: 0 }} />
-            {grab > 0.5 && <div style={{ position: "absolute", left: 6, top: 300 }}><JerryCan w={70} /></div>}
+          <div style={{ position: "absolute", left: hx, top: top + crouch * 70 }}>
+            <Hero width={HW} expression={lifted ? "worried" : "neutral"} look={{ x: walk < 1 ? -1 : -0.6, y: 0.3 + 0.4 * crouch }} step={walk > 0 && walk < 1 ? Math.sin(walk * Math.PI * 4) * 0.8 : 0}
+              armL={{ shoulder: 10 + 20 * crouch, elbow: 0 }} armR={{ shoulder: 10, elbow: 0 }} />
+            {lifted && <div style={{ position: "absolute", left: 4, top: HW * 1.2 - crouch * 10 }}><JerryCan w={70} /></div>}
           </div>
         )}
       </AbsoluteFill>
@@ -167,20 +178,91 @@ const ShotCellar: React.FC<{ mode: "ladder" | "can" | "box"; from: number; to: n
   );
 };
 
+// ── back down, all the way: a fast blurred slide down the stairwell (counter running down), then the last steps to the floor
+const ShotDescend: React.FC<{ from: number; to: number }> = ({ from, to }) => {
+  const { t } = useT();
+  const whip = from + 0.7;
+  if (t < whip) {
+    const k = interpolate(t, [from, whip], [0, 1], clamp);
+    return (
+      <AbsoluteFill style={{ background: "#3a3530", overflow: "hidden" }}>
+        <AbsoluteFill style={{ filter: "blur(9px)", transform: `translateY(${(k * 2400) % 240}px)` }}>
+          {new Array(12).fill(0).map((_, i) => <div key={i} style={{ position: "absolute", left: 0, right: 0, top: -240 + i * 240, height: 60, background: "#2a2622" }} />)}
+        </AbsoluteFill>
+        <div style={{ position: "absolute", right: 60, top: 336, width: 310, height: 206, borderRadius: 20, background: "rgba(10,12,22,.92)", textAlign: "center", direction: "rtl" }}>
+          <div style={{ fontFamily: FONT_TEXT, fontSize: 36, color: "rgba(244,234,213,.7)", marginTop: 24 }}>پله</div>
+          <div style={{ fontFamily: FONT_NUM, fontSize: 110, lineHeight: 1, color: "#e5b23a" }}>{fa(Math.round(interpolate(k, [0, 1], [100, 3])))}</div>
+        </div>
+        <Vignette s={0.7} />
+      </AbsoluteFill>
+    );
+  }
+  // last flight on the right; he comes down step by step and walks on to the left with the can
+  const FL = 1500, n = 5, w = 92, h = 52, x0 = 600;
+  const k = interpolate(t, [whip, to - 0.4], [0, 1], clamp);
+  const stepsK = Math.min(1, k / 0.62), walkK = Math.max(0, (k - 0.62) / 0.38);
+  const sp = stepsK * n, si = Math.min(n - 1, Math.floor(sp)), ph = stepsK >= 1 ? 1 : sp - si;
+  const tread = n - (si + (ph < 0.5 ? 2 * ph * ph : 1 - Math.pow(-2 * ph + 2, 2) / 2));
+  const onX = x0 + tread * w + w * 0.4 - walkK * 300, onY = FL - tread * h;
+  const swing = stepsK < 1 ? Math.sin(ph * Math.PI) * (si % 2 ? 1 : -1) : walkK > 0 && walkK < 1 ? Math.sin(walkK * Math.PI * 4) * 0.8 : 0;
+  return (
+    <AbsoluteFill style={{ background: "#141625", overflow: "hidden" }}>
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+        <rect width={1080} height={1920} fill="#1b1e30" />
+        {new Array(28).fill(0).map((_, r) => new Array(8).fill(0).map((__, c) => (
+          <rect key={`${r}-${c}`} x={c * 146 - (r % 2) * 73 + 3} y={r * 72 + 3} width={140} height={66} rx={6} fill="#262a40" opacity={0.75 + random(`dw${r}-${c}`) * 0.25} />
+        )))}
+        <rect x={140} y={260} width={70} height={230} rx={30} fill="#0c0f1c" stroke={L} strokeWidth={5} />
+        <rect y={FL} width={1080} height={420} fill="#2c2824" />
+        <rect y={FL} width={1080} height={8} fill="#5a524a" />
+        {new Array(n).fill(0).map((_, i) => {
+          const x = x0 + (i + 1) * w, y = FL - (i + 1) * h;
+          return <g key={i}><rect x={x} y={y} width={1100} height={h * (i + 1)} fill="#3a3330" /><rect x={x} y={y} width={1100} height={9} fill="#7d7065" /></g>;
+        })}
+        <line x1={x0 + w} y1={FL - h - 210} x2={x0 + (n + 1) * w + 200} y2={FL - (n + 3) * h - 210} stroke="#8a6a3e" strokeWidth={8} strokeLinecap="round" />
+        {[1, 3, 5].map((i) => <line key={i} x1={x0 + i * w + 30} y1={FL - i * h - 210 - 20} x2={x0 + i * w + 30} y2={FL - i * h} stroke="#8a6a3e" strokeWidth={5} />)}
+      </svg>
+      <AbsoluteFill style={{ background: "radial-gradient(circle at 60% 70%, rgba(255,200,120,.08), rgba(0,0,0,.4) 75%)" }} />
+      <div style={{ position: "absolute", left: onX - HW / 2, top: onY - HFEET }}>
+        <Hero width={HW} expression="worried" look={{ x: -1, y: 0.2 }} step={swing} armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 10, elbow: 0 }} />
+        <div style={{ position: "absolute", left: HW * 0.08, top: HW * 1.2 }}><JerryCan w={64} /></div>
+      </div>
+      <Vignette s={0.7} />
+    </AbsoluteFill>
+  );
+};
+
 // ── the generator at night with you beside it: the start lever, the engine catches, the bulb comes on (or the opposite)
-const ShotGenKeeper: React.FC<{ run: number; lit: number; bulb: number; pull?: number }> = ({ run, lit, bulb, pull = 0 }) => (
-  <AbsoluteFill>
-    <ShotGenRoom night run={run} lit={lit} />
-    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-      <line x1={330} y1={0} x2={330} y2={250} stroke="#1a1a1e" strokeWidth={4} />
-      <circle cx={330} cy={270} r={24} fill={bulb > 0.5 ? "#fff2c2" : "#3a3a40"} stroke={L} strokeWidth={4} style={{ filter: bulb > 0.5 ? "drop-shadow(0 0 30px #ffe9a0)" : "none" }} />
-    </svg>
-    <AbsoluteFill style={{ background: "radial-gradient(circle at 30% 14%, rgba(255,230,160,.28), transparent 40%)", opacity: bulb }} />
-    <div style={{ position: "absolute", left: 830, top: 900, filter: `brightness(${0.55 + 0.45 * lit})` }}>
-      <Hero width={240} expression={run > 0.5 ? "neutral" : "worried"} look={{ x: -1, y: 0.2 }} armL={{ shoulder: 20 + 60 * pull, elbow: 10 }} armR={{ shoulder: 10, elbow: 0 }} sweat={0.5} />
-    </div>
-  </AbsoluteFill>
-);
+const ShotGenKeeper: React.FC<{ run: number; lit: number; bulb: number; pull?: number; keeper?: boolean }> = ({ run, lit, bulb, pull = 0, keeper = true }) => {
+  // the start cord comes out of the generator's right side; its red T-handle is in his hand
+  const X = keeper ? -170 : 0; // with him in the shot the generator sits further left so he fits on its right
+  const hx = 985 + X + 95 * pull, hy = 1150 - 10 * pull;
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ filter: `brightness(${lit})` }}>
+        <div style={{ position: "absolute", right: 0, top: 0, width: 200, height: 1340, background: "#1f2233" }} />
+        <div style={{ position: "absolute", right: 0, top: 1340, width: 200, height: 580, background: "#24252b", borderTop: "10px solid #33343c" }} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ transform: `translateX(${X}px)` }}><ShotGenRoom night run={run} lit={lit} /></AbsoluteFill>
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+        <line x1={330} y1={0} x2={330} y2={250} stroke="#1a1a1e" strokeWidth={4} />
+        <circle cx={330} cy={270} r={24} fill={bulb > 0.5 ? "#fff2c2" : "#3a3a40"} stroke={L} strokeWidth={4} style={{ filter: bulb > 0.5 ? "drop-shadow(0 0 30px #ffe9a0)" : "none" }} />
+        {keeper && (
+          <g style={{ filter: `brightness(${0.55 + 0.45 * lit})` }}>
+            <path d={`M${955 + X} 1132 Q${(955 + X + hx) / 2} ${1150 + 18 * (1 - pull)} ${hx} ${hy}`} stroke="#d8d0c0" strokeWidth={4} fill="none" />
+            <rect x={hx - 6} y={hy - 22} width={12} height={44} rx={5} fill="#c0392b" stroke={L} strokeWidth={3} />
+          </g>
+        )}
+      </svg>
+      <AbsoluteFill style={{ background: "radial-gradient(circle at 30% 14%, rgba(255,230,160,.28), transparent 40%)", opacity: bulb }} />
+      {keeper && (
+        <div style={{ position: "absolute", left: 930 + X + 70 * pull, top: 905, filter: `brightness(${0.55 + 0.45 * lit})` }}>
+          <Hero width={240} expression={run > 0.5 ? "neutral" : "worried"} look={{ x: -1, y: 0.25 }} armL={{ shoulder: 55 - 30 * pull, elbow: 25 }} armR={{ shoulder: 10, elbow: 0 }} sweat={0.5} />
+        </div>
+      )}
+    </AbsoluteFill>
+  );
+};
 
 // ── close on the tower top: the light comes back — the thing clinging under the gallery lets go and falls
 const ShotTowerFall: React.FC<{ from: number; lightT: number }> = ({ from, lightT }) => {
@@ -277,32 +359,51 @@ const ShotNightPass: React.FC<{ from: number }> = ({ from }) => {
 };
 
 // ── the lamp room in the dark: a door that was never there, light under it; the switch says «خاموش»
-const ShotDoorRoom: React.FC<{ close?: boolean; from: number; to: number }> = ({ close, from, to }) => {
+const ShotDoorRoom: React.FC<{ close?: boolean; from: number; to: number; knocks?: number[] }> = ({ close, from, to, knocks = [] }) => {
   const { t } = useT();
-  const sc = close ? interpolate(t, [from, to], [1.9, 2.05], clamp) : interpolate(t, [from, to], [1, 1.06], clamp);
-  const glow = 0.75 + 0.25 * Math.sin(t * 7) * Math.sin(t * 2.3);
+  const sc = close ? interpolate(t, [from, to], [1.85, 1.95], clamp) : interpolate(t, [from, to], [1, 1.05], clamp);
+  const glow = 0.8 + 0.2 * Math.sin(t * 7) * Math.sin(t * 2.3);
+  const kick = Math.max(0, ...knocks.map((k) => (t >= k && t < k + 0.14 ? 1 - (t - k) / 0.14 : 0)));
+  // his feet behind the door: two dark gaps in the light strip, shifting a little
+  const sh = Math.sin(t * 1.3) * 10;
+  const DX = 790, DW = 250, DY = 680, DH = 720, FLR = DY + DH;
   return (
     <AbsoluteFill style={{ background: "#07080d", overflow: "hidden" }}>
-      <AbsoluteFill style={{ transform: `scale(${sc})`, transformOrigin: close ? "70% 62%" : "55% 60%" }}>
-        <div style={{ position: "absolute", left: -260, top: 0, width: 1080, height: 1920 }}><LensNight on={0} /></div>
+      <AbsoluteFill style={{ transform: `scale(${sc})`, transformOrigin: close ? "66% 64%" : "55% 60%" }}>
+        <div style={{ position: "absolute", left: -330, top: 0, width: 1080, height: 1920 }}><LensNight on={0} /></div>
         <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+          <rect x={0} y={FLR} width={1080} height={520} fill="#121216" />
+          {/* light spilling under the door onto the floor, broken by the shadow of his feet */}
+          <defs>
+            <linearGradient id="spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffcf7a" stopOpacity={0.5 * glow} /><stop offset="1" stopColor="#ffcf7a" stopOpacity={0} /></linearGradient>
+          </defs>
+          <path d={`M${DX + 8} ${FLR} L${DX + DW - 8} ${FLR} L${DX + DW + 150} ${FLR + 260} L${DX - 190} ${FLR + 260} Z`} fill="url(#spill)" />
+          {[0, 1].map((i) => {
+            const fx = DX + 70 + i * 70 + sh;
+            return <path key={i} d={`M${fx} ${FLR} L${fx + 34} ${FLR} L${fx + 34 + 60} ${FLR + 260} L${fx - 44} ${FLR + 260} Z`} fill="#121216" opacity={0.9} />;
+          })}
           {/* the door */}
-          <rect x={790} y={680} width={250} height={720} fill="#3a2618" stroke={L} strokeWidth={6} />
-          <rect x={806} y={696} width={218} height={704} fill="#5a3c26" stroke={L} strokeWidth={4} />
-          {[0, 1, 2, 3, 4].map((i) => <line key={i} x1={806 + i * 44} y1={696} x2={806 + i * 44} y2={1400} stroke="#4a301e" strokeWidth={3} />)}
-          <circle cx={830} cy={1060} r={10} fill="#c9a650" stroke={L} strokeWidth={3} />
-          <rect x={800} y={1396} width={230} height={8} fill="#ffcf7a" opacity={glow} />
-          <path d={`M800 1404 L1030 1404 L${1030 + 120} 1600 L${800 - 160} 1600 Z`} fill="#ffcf7a" opacity={0.16 * glow} />
-          {/* the switch */}
-          <rect x={600} y={1080} width={90} height={120} rx={8} fill="#3a3a40" stroke={L} strokeWidth={5} />
-          <g transform="translate(645 1150) rotate(35)"><rect x={-7} y={-70} width={14} height={70} rx={5} fill="#c0392b" stroke={L} strokeWidth={3} /><circle cx={0} cy={-70} r={12} fill="#1d1f22" /></g>
-          <text x={645} y={1066} textAnchor="middle" fontFamily={FONT_NUM} fontSize={30} fill="#e9e1d0">خاموش</text>
-          <line x1={645} y1={1200} x2={645} y2={1400} stroke="#2a2a2e" strokeWidth={8} />
+          <g transform={`translate(${kick * 4} 0)`}>
+            <rect x={DX} y={DY} width={DW} height={DH} fill="#3a2618" stroke={L} strokeWidth={6} />
+            <rect x={DX + 16} y={DY + 16} width={DW - 32} height={DH - 16} fill="#5a3c26" stroke={L} strokeWidth={4} />
+            {[0, 1, 2, 3, 4].map((i) => <line key={i} x1={DX + 16 + i * 44} y1={DY + 16} x2={DX + 16 + i * 44} y2={FLR} stroke="#4a301e" strokeWidth={3} />)}
+            <circle cx={DX + 40} cy={DY + 380} r={10} fill="#c9a650" stroke={L} strokeWidth={3} />
+          </g>
+          {/* the light strip under the door with the two shadow gaps */}
+          <rect x={DX + 8} y={FLR - 6} width={DW - 16} height={8} fill="#ffcf7a" opacity={glow} />
+          {[0, 1].map((i) => <rect key={i} x={DX + 70 + i * 70 + sh} y={FLR - 6} width={34} height={8} fill="#121216" />)}
+          {/* the switch on its post */}
+          <line x1={640} y1={1180} x2={640} y2={FLR + 40} stroke="#2a2a2e" strokeWidth={10} />
+          <rect x={596} y={1060} width={88} height={124} rx={8} fill="#3a3a40" stroke={L} strokeWidth={5} />
+          <g transform="translate(640 1130) rotate(40)"><rect x={-7} y={-66} width={14} height={66} rx={5} fill="#c0392b" stroke={L} strokeWidth={3} /><circle cx={0} cy={-66} r={12} fill="#1d1f22" /></g>
+          <text x={640} y={1040} textAnchor="middle" fontFamily={FONT_NUM} fontSize={30} fill="#e9e1d0">خاموش</text>
         </svg>
-        {!close && <div style={{ position: "absolute", left: 360, top: 1080, filter: "brightness(.55)" }}>
-          <Hero width={230} expression="worried" look={{ x: 1, y: 0 }} sweat={0.7} armL={{ shoulder: 10, elbow: 0 }} armR={{ shoulder: 10, elbow: 0 }} />
-          <div style={{ position: "absolute", left: 30, top: 270 }}><JerryCan w={60} /></div>
-        </div>}
+        {!close && (
+          <div style={{ position: "absolute", left: 360, top: FLR - HFEET, filter: "brightness(.55)" }}>
+            <Hero width={HW} expression="worried" look={{ x: 1, y: 0 }} sweat={0.7} armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 10, elbow: 0 }} />
+            <div style={{ position: "absolute", left: HW * 0.08, top: HW * 1.2 }}><JerryCan w={60} /></div>
+          </div>
+        )}
       </AbsoluteFill>
       <Vignette s={0.85} />
     </AbsoluteFill>
@@ -361,13 +462,14 @@ export const LighthousePart5: React.FC = () => {
   const bk = g("back"), lightT = tw + 0.9;
   const wide = bk.t0 - 0.2;                            // → the wreck, wide
   const lostT = at("نه.");
-  const rd = cutAfter("back"), rdE = cutAfter("burner");
+  const rd = cutAfter("ship"), rdE = cutAfter("burner");
   const bx = cutAfter("box"), jr = g("journal"), jrE = cutAfter("crossed");
   const nn = g("ninety"), stUp = jrE, feet99 = nn.t0 + 0.55, nnE = cutAfter("ninety");
   const dk = cutAfter("dusk"), rm = cutAfter("two15"), dd = cutAfter("died");
   const offT = at("خاموش", 1);
   const hp = g("hope"), climb2 = hp.t1 + 0.2, sf = g("safe"), feetSafe = sf.t0 - 0.15, sfE = cutAfter("safe");
   const nv = cutAfter("never"), a1 = cutAfter("ahmad1"), P = P5_POLL;
+  const knocks = [nv + 0.1, nv + 0.42, nv + 0.74, a1 + 0.15, a1 + 0.47];
   // ── HUD per section
   const tp = interpolate(t, [dk - 2.9, dk - 0.3], [0, 1], clamp);
   const pass = ["6:12", "6:50", "9:40", "1:29"][Math.min(3, Math.floor(tp * 4))];
@@ -394,13 +496,9 @@ export const LighthousePart5: React.FC = () => {
       <Shot from={cn} to={feet100}><ShotClimb t0={cn} t1={feet100 + 0.1} c0={93} c1={99} can /></Shot>
       <Shot from={feet100} to={dn0}><ShotFeet from={feet100} n={100} dim={interpolate(t, [dim100, dim100 + 0.5], [0, 1], clamp)} banner={banK} /></Shot>
       {/* 3 · back down, all the way */}
-      <Shot from={dn0} to={dn}>
-        <AbsoluteFill style={{ filter: `blur(${interpolate(t, [dn0, dn0 + 0.5], [8, 0], clamp)}px)` }}>
-          <ShotClimb t0={dn0} t1={dn + 0.3} c0={53} c1={null} can down counter={false} />
-        </AbsoluteFill>
-      </Shot>
+      <Shot from={dn0} to={dn}><ShotDescend from={dn0} to={dn} /></Shot>
       {/* 4 · 2:57 the generator, your last chance → 2:58 the light: the thing falls → the wreck */}
-      <Shot from={dn} to={tw}><ShotGenKeeper run={runUp} lit={interpolate(t, [startT + 0.2, startT + 0.6], [0.35, 0.85], clamp)} bulb={t > startT + 0.3 ? (t < startT + 0.6 ? 0.5 + 0.5 * Math.sin(t * 60) : 1) : 0} pull={interpolate(t, [leverT - 0.3, leverT, leverT + 0.3], [0, 1, 0], clamp)} /></Shot>
+      <Shot from={dn} to={tw}><ShotGenKeeper run={runUp} lit={interpolate(t, [startT + 0.2, startT + 0.6], [0.35, 0.85], clamp)} bulb={t > startT + 0.3 ? (t < startT + 0.6 ? 0.5 + 0.5 * Math.sin(t * 60) : 1) : 0} pull={[leverT - 1.5, leverT - 0.75, leverT].reduce((m, p) => Math.max(m, interpolate(t, [p - 0.25, p, p + 0.3], [0, 1, 0], clamp)), 0)} /></Shot>
       <Shot from={tw} to={wide}><ShotTowerFall from={tw} lightT={lightT} /></Shot>
       <Shot from={wide} to={rd}><ShotStorm flashes={[]} wreck push={[wide, rd, 1, 1.05]} /></Shot>
       {/* 5 · day 5, the radio */}
@@ -415,15 +513,15 @@ export const LighthousePart5: React.FC = () => {
       <Shot from={nnE} to={dk}><ShotNightPass from={nnE} /></Shot>
       {/* 9 · 2:15 the generator died again */}
       <Shot from={dk} to={rm}><Room expr={t > g("two15").t0 + 0.6 ? "shocked" : "worried"} noteOn={false} push={[dk, rm, 1, 1.08]} /></Shot>
-      <Shot from={rm} to={dd}><ShotGenKeeper run={interpolate(t, [offT - 0.6, offT + 0.4], [1, 0], clamp)} lit={interpolate(t, [offT - 0.2, offT + 0.3], [0.85, 0.3], clamp)} bulb={t < offT - 0.3 ? 1 : t < offT + 0.2 ? 0.5 + 0.5 * Math.sin(t * 70) : 0} /></Shot>
+      <Shot from={rm} to={dd}><ShotGenKeeper keeper={false} run={interpolate(t, [offT - 0.6, offT + 0.4], [1, 0], clamp)} lit={interpolate(t, [offT - 0.2, offT + 0.3], [0.85, 0.3], clamp)} bulb={t < offT - 0.3 ? 1 : t < offT + 0.2 ? 0.5 + 0.5 * Math.sin(t * 70) : 0} /></Shot>
       {/* 10 · the burner is your last hope: up with a can → 99, safe */}
       <Shot from={dd} to={climb2}><ShotClimb t0={dd + 99} t1={dd + 100} c0={92} c1={null} can counter={false} /></Shot>
       <Shot from={climb2} to={feetSafe}><ShotClimb t0={climb2} t1={feetSafe + 0.05} c0={92} c1={98} can /></Shot>
       <Shot from={feetSafe} to={sfE}><ShotFeet from={feetSafe} n={99} /></Shot>
       {/* 11 · 2:17 the lamp room: a door that was never there → Ahmad's voice */}
       <Shot from={sfE} to={nv}><ShotDoorRoom from={sfE} to={nv} /></Shot>
-      <Shot from={nv} to={a1}><ShotDoorRoom close from={nv} to={a1} /></Shot>
-      <Shot from={a1} to={P}><ShotDoorRoom from={a1} to={P} /></Shot>
+      <Shot from={nv} to={a1}><ShotDoorRoom close from={nv} to={a1} knocks={knocks} /></Shot>
+      <Shot from={a1} to={P}><ShotDoorRoom from={a1} to={P} knocks={knocks} /></Shot>
       {/* 12 · poll */}
       <Shot from={P} to={999}>
         <AbsoluteFill style={{ filter: "blur(10px) brightness(0.4)" }}><ShotDoorRoom from={P} to={P + 1} /></AbsoluteFill>
@@ -473,6 +571,8 @@ export const LighthousePart5: React.FC = () => {
         <Sequence from={s(offT - 0.5)}><Audio src={staticFile("sfx/p4/gen_die.wav")} volume={0.35} /></Sequence>
         {new Array(6).fill(0).map((_, i) => <Sequence key={`h${i}`} from={s(climb2 + 0.1 + i * ((feetSafe - climb2) / 6))}><Audio src={staticFile("sfx/p4/step.wav")} volume={0.25} /></Sequence>)}
         <Sequence from={s(sfE)}><Audio src={staticFile("sfx/p4/impact.wav")} volume={0.22} /></Sequence>
+        {knocks.map((k, i) => <Sequence key={`k${i}`} from={s(k)}><Audio src={staticFile("sfx/p4/knock.wav")} volume={0.7} /></Sequence>)}
+        {[leverT - 1.5, leverT - 0.75, leverT].map((p, i) => <Sequence key={`c${i}`} from={s(p - 0.1)}><Audio src={staticFile("sfx/p4/clunk.wav")} volume={0.35} /></Sequence>)}
       </>)}
     </AbsoluteFill>
   );
