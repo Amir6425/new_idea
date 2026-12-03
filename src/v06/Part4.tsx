@@ -36,7 +36,7 @@ const cutAfter = (n: string) => {
 export const P4_POLL = g("poll").t0 - 0.15;
 
 // ── the generator room (inside the tower): brick wall, pipes, a narrow high window
-const ShotGenRoom: React.FC<{ run?: number; lit?: number; night?: boolean; push?: [number, number, number, number] }> = ({ run = 0, lit = 1, night, push = [0, 1, 1, 1] }) => {
+export const ShotGenRoom: React.FC<{ run?: number; lit?: number; night?: boolean; push?: [number, number, number, number] }> = ({ run = 0, lit = 1, night, push = [0, 1, 1, 1] }) => {
   const { t } = useT();
   const sc = interpolate(t, [push[0], push[1]], [push[2], push[3]], clamp);
   return (
@@ -88,7 +88,7 @@ const Bolt: React.FC<{ x: number; seed: string; o: number }> = ({ x, seed, o }) 
   for (let i = 1; i <= 9; i++) { cx += (random(`${seed}${i}`) - 0.5) * 120; d += ` L${cx} ${i * 120}`; }
   return <path d={d} stroke="#f4f7ff" strokeWidth={6} fill="none" opacity={o} style={{ filter: "drop-shadow(0 0 14px #cfe0ff)" }} />;
 };
-const ShotStorm: React.FC<{ flashes: number[]; glow?: number; push?: [number, number, number, number] }> = ({ flashes, glow = 1, push = [0, 1, 1, 1] }) => {
+export const ShotStorm: React.FC<{ flashes: number[]; glow?: number; push?: [number, number, number, number]; wreck?: boolean }> = ({ flashes, glow = 1, push = [0, 1, 1, 1], wreck }) => {
   const { t } = useT();
   const fl = Math.max(0, ...flashes.map((a) => interpolate(t, [a, a + 0.05, a + 0.18, a + 0.24, a + 0.6], [0, 1, 0.2, 0.7, 0], clamp)));
   const sc = interpolate(t, [push[0], push[1]], [push[2], push[3]], clamp);
@@ -104,6 +104,14 @@ const ShotStorm: React.FC<{ flashes: number[]; glow?: number; push?: [number, nu
           {last !== undefined && <Bolt x={820} seed={`b${last}`} o={fl} />}
           <g transform="translate(560 1160)"><Lighthouse glow={glow} /></g>
           <DockPlanks pts={[[620, 1920], [1060, 1920], [660, 1210], [600, 1210]]} n={22} />
+          {wreck && (
+            <g>
+              {/* rocks + the wrecked ship, broken and tilted, half under water */}
+              <path d="M760 1130 Q820 1080 880 1100 Q950 1060 1010 1095 L1100 1110 L1100 1160 L740 1160 Z" fill="#0a0c12" />
+              <g transform="translate(900 1118) rotate(-14) scale(0.42)"><CargoShip /></g>
+              <rect x={740} y={1128} width={360} height={40} fill="#0d1628" opacity={0.85} />
+            </g>
+          )}
         </svg>
       </AbsoluteFill>
       <Rain n={260} opacity={0.6} angle={18} />
@@ -114,7 +122,7 @@ const ShotStorm: React.FC<{ flashes: number[]; glow?: number; push?: [number, nu
 };
 
 // ── the lens room at night: lit, then it goes out (same lens as before)
-const LensNight: React.FC<{ on: number; banner?: number }> = ({ on, banner = 0 }) => (
+export const LensNight: React.FC<{ on: number; banner?: number }> = ({ on, banner = 0 }) => (
   <AbsoluteFill style={{ background: "#0b0d16", overflow: "hidden" }}>
     <AbsoluteFill style={{ background: "linear-gradient(180deg,#0e1222 0%, #151a30 70%, #0b0e18 71%, #07090f 100%)" }} />
     {[0, 1, 2, 3].map((i) => <div key={i} style={{ position: "absolute", left: i * 280 - 20, top: 0, bottom: 0, width: 18, background: "#0a0a0e" }} />)}
@@ -209,7 +217,7 @@ const Label: React.FC<{ text: string; k: number }> = ({ text, k }) => (
   <div style={{ display: "inline-block", padding: "8px 24px", borderRadius: 30, background: "rgba(20,16,6,.88)", border: "3px solid #FFD23F", color: "#FFD23F",
     fontFamily: FONT_NUM, fontSize: 34, direction: "rtl", opacity: k, transform: `scale(${0.7 + 0.3 * k})` }}>{text}</div>
 );
-const ShotSplit: React.FC<{ from: number; keroAt: number }> = ({ from, keroAt }) => {
+export const ShotSplit: React.FC<{ from: number; keroAt: number }> = ({ from, keroAt }) => {
   const { f, fps } = useT();
   const a = spring({ frame: f - Math.round((from + 0.2) * fps), fps, config: { damping: 14 } });
   const b = spring({ frame: f - Math.round(keroAt * fps), fps, config: { damping: 14 } });
