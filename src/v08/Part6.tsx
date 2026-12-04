@@ -20,8 +20,8 @@ import timing from "./timing.json";
 // the beam sweeps past, the boat isn't there → at the door, green light in its porthole → the radio: last chance → poll.
 type W = Word & { sp?: string; red?: boolean; green?: boolean };
 type Grp = { name: string; sp: string; t0: number; t1: number };
-const RED = new Set(["نکردی.", "نداشت.", "هیچ‌وقت", "نبود."]);
-const GREEN = new Set(["فانوس", "سبز.", "کشتیِ", "قایقران."]);
+const RED = new Set(["نکردی.", "غیب", "شد.", "هیچ‌وقت", "نبود."]);
+const GREEN = new Set(["فانوس", "سبز", "کشتیِ", "قایقرانه."]);
 const groupOf = (t: number) => (timing.groups as Grp[]).find((x) => t >= x.t0 - 0.01 && t <= x.t1 + 0.01)?.name;
 const mark = (w: W) => ({ ...w, red: RED.has(w.w), green: GREEN.has(w.w) && ["green", "wren"].includes(groupOf(w.t) ?? "") });
 const WORDS = (timing.words as W[]).map(mark);
@@ -40,15 +40,21 @@ export const P6_POLL = g("poll").t0 - 0.15;
 // ── the lamp room (as at the end of part 5): lens on the left, the switch on its post «خاموش», the door on the right.
 // on: the lamp; flame: the small fire at the burner; door: 0 gone … 1 there; pour: he tips the can into the burner
 const HW = 230, HFEET = ((904 + 90) * HW) / 400;
-const LampRoom: React.FC<{ zoom: [number, number, number, number]; origin: string; on?: number; flame?: number; door?: number; pour?: number; keeper?: boolean }> =
-  ({ zoom, origin, on = 0, flame = 0, door = 1, pour = 0, keeper = true }) => {
+// pour: he tips the can, kerosene runs into the small burner box on the floor; down: he sets the can on the floor;
+// match: he holds a lit match out over the box and lets it drop (flame starts in the box)
+const BOX = { x: 262, w: 56, h: 38 };
+const handAt = (sh: number, el: number, FLR: number) => {
+  const r = (d: number) => (d * Math.PI) / 180, k = HW / 400;
+  return { x: 360 + (126 - 122 * Math.sin(r(sh)) - 140 * Math.sin(r(sh + el))) * k, y: FLR - HFEET + (314 + 90 + 122 * Math.cos(r(sh)) + 140 * Math.cos(r(sh + el))) * k };
+};
+const LampRoom: React.FC<{ zoom: [number, number, number, number]; origin: string; on?: number; flame?: number; door?: number; pour?: number; down?: number; match?: number; drop?: number; keeper?: boolean }> =
+  ({ zoom, origin, on = 0, flame = 0, door = 1, pour = 0, down = 0, match = 0, drop = 0, keeper = true }) => {
     const { t } = useT();
     const sc = interpolate(t, [zoom[0], zoom[1]], [zoom[2], zoom[3]], { ...clamp, easing: Easing.inOut(Easing.quad) });
     const glow = 0.8 + 0.2 * Math.sin(t * 7) * Math.sin(t * 2.3);
     const sh = Math.sin(t * 1.3) * 10;
     const DX = 790, DW = 250, DY = 680, DH = 720, FLR = DY + DH;
     const fl = flame * (0.85 + 0.15 * Math.sin(t * 31) * Math.sin(t * 13));
-    const lit = Math.max(on, 0.35 * flame);
     // the door fades out with a little shimmer
     const dOp = door, dBlur = (1 - door) * 6;
     return (
@@ -75,29 +81,60 @@ const LampRoom: React.FC<{ zoom: [number, number, number, number]; origin: strin
               <rect x={DX + 8} y={FLR - 6} width={DW - 16} height={8} fill="#ffcf7a" opacity={glow} />
               {[0, 1].map((i) => <rect key={i} x={DX + 70 + i * 70 + sh} y={FLR - 6} width={34} height={8} fill="#121216" />)}
             </g>
+            {/* the small burner box on the floor, at the foot of the lens */}
+            <rect x={BOX.x} y={FLR - BOX.h} width={BOX.w} height={BOX.h} rx={4} fill="#0c0c10" stroke="#2a2a30" strokeWidth={3} />
+            <rect x={BOX.x + 6} y={FLR - BOX.h + 6} width={BOX.w - 12} height={6} fill="#1d1d24" />
+            {flame > 0 && (
+              <g>
+                <circle cx={BOX.x + BOX.w / 2} cy={FLR - BOX.h} r={300 * (0.6 + 0.4 * fl)} fill="url(#fire6)" opacity={fl} />
+                {[0, 1, 2].map((i) => {
+                  const fx = BOX.x + 12 + i * 16, hgt = (18 + 10 * Math.sin(t * 17 + i * 2)) * fl;
+                  return <path key={i} d={`M${fx - 7} ${FLR - BOX.h + 6} L${fx} ${FLR - BOX.h + 4 - hgt} L${fx + 7} ${FLR - BOX.h + 6} Z`} fill={i === 1 ? "#fff1b0" : "#ffb347"} opacity={fl} />;
+                })}
+              </g>
+            )}
             {/* the switch on its post */}
             <line x1={640} y1={1180} x2={640} y2={FLR + 40} stroke="#2a2a2e" strokeWidth={10} />
             <rect x={596} y={1060} width={88} height={124} rx={8} fill="#3a3a40" stroke={L} strokeWidth={5} />
             <g transform="translate(640 1130) rotate(40)"><rect x={-7} y={-66} width={14} height={66} rx={5} fill="#c0392b" stroke={L} strokeWidth={3} /><circle cx={0} cy={-66} r={12} fill="#1d1f22" /></g>
             <text x={640} y={1040} textAnchor="middle" fontFamily={FONT_NUM} fontSize={30} fill="#e9e1d0">خاموش</text>
-            {/* the burner's fire */}
-            {flame > 0 && (
-              <g>
-                <circle cx={210} cy={1225} r={260 * (0.6 + 0.4 * fl)} fill="url(#fire6)" opacity={fl} />
-                <path d={`M170 1240 Q180 ${1180 - 30 * fl} 200 ${1150 - 40 * fl} Q205 ${1190 - 20 * fl} 215 1180 Q228 ${1140 - 50 * fl} 245 1240 Z`} fill="#ffb347" opacity={fl} />
-                <path d={`M190 1240 Q200 ${1200 - 20 * fl} 210 ${1185 - 25 * fl} Q222 ${1205 - 10 * fl} 228 1240 Z`} fill="#fff1b0" opacity={fl} />
-              </g>
-            )}
           </svg>
-          {keeper && (
-            <div style={{ position: "absolute", left: 360, top: FLR - HFEET, filter: `brightness(${0.55 + 0.45 * lit})` }}>
-              <Hero width={HW} expression={on > 0.5 ? "neutral" : "worried"} look={{ x: pour > 0.05 || flame > 0 ? -1 : 1, y: pour > 0.05 ? 0.5 : 0 }} sweat={on > 0.5 ? 0.2 : 0.7}
-                armL={{ shoulder: 8 + 62 * pour, elbow: 30 * pour }} armR={{ shoulder: 10, elbow: 0 }} />
-              <div style={{ position: "absolute", left: HW * 0.08 - 75 * pour, top: HW * 1.2 - 70 * pour, transform: `rotate(${-65 * pour}deg)`, transformOrigin: "50% 20%" }}><JerryCan w={60} /></div>
-              {/* the stream of kerosene */}
-              {pour > 0.85 && <div style={{ position: "absolute", left: HW * 0.08 - 92, top: HW * 1.2 - 40, width: 5, height: 170, background: "linear-gradient(180deg,rgba(220,190,120,.9),rgba(220,190,120,.2))", borderRadius: 3 }} />}
-            </div>
-          )}
+          {keeper && (() => {
+            // arm: hanging with the can → forward and low to pour → back down → out over the box with the match
+            const sh = 8 + 30 * pour * (1 - down) + 44 * match, el = -8 * pour * (1 - down) + 6 * match;
+            const hd = handAt(sh, el, FLR);
+            const tilt = 55 * pour * (1 - down);
+            const held = { x: hd.x, y: hd.y }, floor = { x: 352, y: FLR - 70 };
+            const cx = held.x + (floor.x - held.x) * down, cy = held.y + (floor.y - held.y) * down;
+            const spout = { x: hd.x - 11, y: hd.y + 20 };
+            const lit = Math.max(on, 0.4 * flame);
+            const emb = { x: hd.x - 4 + (BOX.x + BOX.w / 2 - hd.x + 4) * drop, y: hd.y + 14 + (FLR - BOX.h + 6 - hd.y - 14) * drop * drop };
+            return (
+              <>
+                <div style={{ position: "absolute", left: 360, top: FLR - HFEET, filter: `brightness(${0.55 + 0.45 * lit})` }}>
+                  <Hero width={HW} expression={on > 0.5 ? "neutral" : "worried"} look={{ x: pour > 0.05 || match > 0.05 || flame > 0 ? -1 : 1, y: pour > 0.05 || match > 0.05 ? 0.6 : 0 }} sweat={on > 0.5 ? 0.2 : 0.7}
+                    armL={{ shoulder: sh, elbow: el }} armR={{ shoulder: 10, elbow: 0 }} />
+                </div>
+                {/* the can: in his hand (handle at the hand), tipped forward to pour, then set on the floor */}
+                <div style={{ position: "absolute", left: cx - 22, top: cy - 10, transformOrigin: "22px 10px", transform: `rotate(${-tilt}deg) scaleX(${pour > 0.02 && down < 0.5 ? -1 : 1})`, filter: `brightness(${0.6 + 0.4 * lit})` }}><JerryCan w={60} /></div>
+                <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+                  {/* kerosene running from the spout into the box */}
+                  {pour > 0.8 && down < 0.05 && (
+                    <path d={`M${spout.x} ${spout.y} Q${spout.x - 26} ${spout.y + 30} ${BOX.x + BOX.w * 0.55} ${FLR - BOX.h + 4}`} stroke="#d9c07a" strokeWidth={5} fill="none" strokeLinecap="round"
+                      opacity={0.85} strokeDasharray="14 5" strokeDashoffset={-t * 120} />
+                  )}
+                  {/* the lit match in his fingers, then the ember falling into the box */}
+                  {match > 0.6 && drop < 1 && (
+                    <g>
+                      <circle cx={emb.x} cy={emb.y} r={16} fill="#ffb347" opacity={0.35} style={{ filter: "blur(4px)" }} />
+                      <path d={`M${emb.x} ${emb.y - 9} Q${emb.x + 5} ${emb.y} ${emb.x} ${emb.y + 4} Q${emb.x - 5} ${emb.y} ${emb.x} ${emb.y - 9} Z`} fill="#ffd27a" />
+                      {drop < 0.05 && <line x1={hd.x - 2} y1={hd.y + 8} x2={emb.x} y2={emb.y + 2} stroke="#e8d3a0" strokeWidth={3} />}
+                    </g>
+                  )}
+                </svg>
+              </>
+            );
+          })()}
           {on > 0 && <AbsoluteFill style={{ background: "radial-gradient(circle at 20% 43%, rgba(255,220,140,.25), transparent 60%)", opacity: on }} />}
         </AbsoluteFill>
         <Vignette s={0.85 - 0.25 * on} />
@@ -310,14 +347,15 @@ export const LighthousePart6: React.FC = () => {
   const lvB = useLevel("b");
   // ── cuts
   const cl = g("door").t0 - 0.15;                       // wide → closer: he pours
-  const pour0 = cl + 0.5, pour1 = pour0 + 0.7;
+  const pour0 = cl + 0.5, pour1 = pour0 + 0.5;
+  const E = (a: number, b: number) => interpolate(t, [a, b], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
   const ig = g("burner").t0 - 1.1;                      // 2:18 the burner catches
   const onT = ig + 0.5;
-  const goneT = at("نداشت.") - 0.35;                    // the door fades out
+  const goneT = at("غیب") - 0.25;                      // the door fades out
   const rd = cutAfter("gone");                           // → day 6 radio
   const jr = cutAfter("noon");                           // → the log
   const dk = g("dusk").t0 - 0.15;                        // → dusk outside
-  const lt = dk + 1.75;                                  // → he lights the burner
+  const lt = Math.max(dk + 1.75, g("dusk").t1 + 0.35);                                 // → he lights the burner
   const tl = lt + 2.2;                                   // → time passes
   const d30 = g("two30").t0 - 0.15;                      // → 2:30 the desk
   const ph = g("green").t0 - 0.15;                       // → the porthole
@@ -330,7 +368,7 @@ export const LighthousePart6: React.FC = () => {
   const P = P6_POLL;
   // ── HUD per section
   const lapse = ["6:12", "7:11", "10:02", "1:44"];
-  const li = t < g("lighton").t0 - 0.3 ? (t < (tl + g("lighton").t0) / 2 ? 0 : 1) : t < g("lighton").t1 + 0.1 ? 2 : 3;
+  const li = Math.max(0, Math.min(3, Math.floor(((t - tl) / (d30 - tl)) * 4)));
   const hud = t < ig ? { label: "شب ۵ از ۷", time: "2:17", ampm: "ق.ظ", light: "فانوس: خاموش", on: false }
     : t < rd ? { label: "شب ۵ از ۷", time: "2:18", ampm: "ق.ظ", light: "فانوس: روشن", on: true }
     : t < jr ? { label: "روز ۶", time: "12:00", ampm: "ظ", light: "فانوس: خاموش (روز)", on: false }
@@ -348,11 +386,12 @@ export const LighthousePart6: React.FC = () => {
     <AbsoluteFill style={{ background: "black" }}>
       {/* 1 · 2:17 you chose to light the lamp → closer: you didn't open the door, he pours */}
       <Shot from={-1} to={cl}><LampRoom zoom={[0, cl, 1, 1.05]} origin="55% 60%" /></Shot>
-      <Shot from={cl} to={ig - 0.15}><LampRoom zoom={[cl, ig, 1.45, 1.55]} origin="40% 62%" pour={interpolate(t, [pour0, pour1], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) })} /></Shot>
+      <Shot from={cl} to={ig + 0.15}><LampRoom zoom={[cl, ig + 0.15, 1.45, 1.55]} origin="40% 62%" pour={E(pour0, pour1)} down={E(ig - 1.65, ig - 1.25)} match={E(ig - 1.05, ig - 0.65)} drop={interpolate(t, [ig - 0.4, ig - 0.12], [0, 1], clamp)}
+        flame={interpolate(t, [ig - 0.12, ig + 0.1], [0, 1], clamp)} /></Shot>
       {/* 2 · 2:18 the burner was fine → the door was gone */}
-      <Shot from={ig - 0.15} to={rd}>
-        <LampRoom zoom={[ig, rd, 1, 1.05]} origin="50% 58%" pour={interpolate(t, [ig - 0.15, ig + 0.4], [1, 0], clamp)}
-          flame={interpolate(t, [ig, ig + 0.25, onT + 0.4, onT + 0.9], [0, 1, 1, 0], clamp)}
+      <Shot from={ig + 0.15} to={rd}>
+        <LampRoom zoom={[ig + 0.15, rd, 1, 1.05]} origin="50% 58%" down={1} match={1 - E(ig + 0.15, ig + 0.6)} drop={1}
+          flame={interpolate(t, [onT + 0.4, onT + 1.0], [1, 0.25], clamp)}
           on={interpolate(t, [onT, onT + 0.5], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) })}
           door={interpolate(t, [goneT, goneT + 0.7], [1, 0], clamp)} />
       </Shot>
@@ -372,7 +411,7 @@ export const LighthousePart6: React.FC = () => {
       </Shot>
       {/* 5 · dusk → he lights the burner → time passes, the light is on */}
       <Shot from={dk} to={lt}><ShotDusk from={dk} /></Shot>
-      <Shot from={lt} to={tl}><LampRoom zoom={[lt, tl, 1.2, 1.26]} origin="40% 62%" door={0} flame={interpolate(t, [lt + 0.4, lt + 0.8], [0, 1], clamp)} on={interpolate(t, [lt + 1.2, lt + 1.9], [0, 0.6], clamp)} /></Shot>
+      <Shot from={lt} to={tl}><LampRoom zoom={[lt, tl, 1.4, 1.46]} origin="40% 62%" door={0} match={E(lt + 0.2, lt + 0.6)} drop={interpolate(t, [lt + 0.75, lt + 1.0], [0, 1], clamp)} flame={interpolate(t, [lt + 1.0, lt + 1.2], [0, 1], clamp)} on={interpolate(t, [lt + 1.4, lt + 2.0], [0, 0.6], clamp)} /></Shot>
       <Shot from={tl} to={d30}><ShotTimeLapse from={tl} to={d30} /></Shot>
       {/* 6 · 2:30 the desk → the porthole: a green lantern, the boatman's boat → 2:31 two honks */}
       <Shot from={d30} to={ph}><ShotDesk from={d30} to={ph} /></Shot>
@@ -421,14 +460,16 @@ export const LighthousePart6: React.FC = () => {
           </React.Fragment>
         ))}
         {/* kerosene, the burner, the door */}
-        <Sequence from={s(pour1 - 0.2)}><Audio src={staticFile("sfx/p6/pour.wav")} volume={0.4} /></Sequence>
-        <Sequence from={s(ig)}><Audio src={staticFile("sfx/p6/flare.wav")} volume={0.45} /></Sequence>
+        <Sequence from={s(pour1 - 0.1)}><Audio src={staticFile("sfx/p6/pour.wav")} volume={0.4} /></Sequence>
+        <Sequence from={s(ig - 1.3)}><Audio src={staticFile("sfx/p5/can.wav")} volume={0.3} /></Sequence>
+        <Sequence from={s(ig - 0.9)}><Audio src={staticFile("sfx/p6/flare.wav")} volume={0.3} /></Sequence>
+        <Sequence from={s(ig - 0.12)}><Audio src={staticFile("sfx/p6/flare.wav")} volume={0.45} /></Sequence>
         <Sequence from={s(onT)}><Audio src={staticFile("sfx/p5/ignite.wav")} volume={0.5} /></Sequence>
         <Sequence from={s(goneT - 0.3)}><Audio src={staticFile("sfx/p6/vanish.wav")} volume={0.45} /></Sequence>
         {/* the log, lighting the burner again, time passing */}
         <Sequence from={s(jr)}><Audio src={staticFile("sfx/p5/page.wav")} volume={0.4} /></Sequence>
-        <Sequence from={s(lt + 0.4)}><Audio src={staticFile("sfx/p6/flare.wav")} volume={0.35} /></Sequence>
-        {[tl, (tl + g("lighton").t0) / 2, g("lighton").t0 - 0.3, g("lighton").t1 + 0.1].map((x, i) => <Sequence key={`t${i}`} from={s(x)}><Audio src={staticFile("sfx/p6/tick.wav")} volume={0.25} /></Sequence>)}
+        <Sequence from={s(lt + 1.0)}><Audio src={staticFile("sfx/p6/flare.wav")} volume={0.35} /></Sequence>
+        {[0, 1, 2, 3].map((q) => tl + (q * (d30 - tl)) / 4).map((x, i) => <Sequence key={`t${i}`} from={s(x)}><Audio src={staticFile("sfx/p6/tick.wav")} volume={0.25} /></Sequence>)}
         {/* two honks, the storm, the beam */}
         <Sequence from={s(honkT)}><Audio src={staticFile("sfx/p6/honk.wav")} volume={0.6} /></Sequence>
         <Sequence from={s(st + 0.2)}><Audio src={staticFile("sfx/p4/thunder.wav")} volume={0.35} /></Sequence>
