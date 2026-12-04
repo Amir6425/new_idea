@@ -1,0 +1,24 @@
+Part 6 reference — dialogue (Whisper large-v3) + on-screen text from frame sheets (~79 s; poll card at the end is silent)
+[00:00] NARRATOR: You chose to light the lamp.   (2:17 AM, lens room, keeper by the OFF switch with the red can)
+[00:04] NARRATOR: You didn't open the door.   (closer shot, keeper pours / lights)
+[00:10] NARRATOR: The burner was fine.   (2:18 AM, lamp blazes on)
+[00:13] NARRATOR: The door was gone.   (door on the right disappears; "GONE" in red)
+[00:17] MOSS (radio, Day 6 12:00 PM): The parts for the generator are loaded, kid.
+[00:19] MOSS: Day after tomorrow, first light.
+[00:22] MOSS: Two honks, that's me.
+[00:24] MOSS: Never at night.   ("NEVER" red)
+[00:28] NARRATOR: Two honks.   (Keeper's log, Day 6: Moss called at noon. / Generator parts: loaded. / Day 8. First light. / Two honks. / Never at night.)
+[00:30] NARRATOR: First light,   (log zoom)
+        dusk,   (6:12 PM exterior, then lens room: lamp lit)
+        the light is on,   (time-lapse 6:12 → 7:11 → 10:02 "ON" → 1:44)
+        two thirty,   (2:30 AM, keeper at desk with radio + lamp)
+        a green lantern,   (porthole view: boat with green light in rain)
+        the Wren.   ("WREN")
+        (HONK … HONK)   (2:31 AM, keeper at desk)
+[00:50] MOSS (radio, storm exterior, boat at the dock): Kid! It's Moss! Storm's coming back, worse than the last one! Get down here, now!
+[00:56] NARRATOR: When the beam passed… the boat wasn't there.   (beam sweeps, boat gone; "THERE" red)
+[01:04] NARRATOR: Two honks, just like he said.   (keeper at the door, porthole with green light)
+[01:07] MOSS (radio, CH16): This is your last chance, kid! I'm not coming back!
+[01:12] NARRATOR: Do you go down to the boat?
+POLL CARD: "2:31 AM. TWO HONKS. DO YOU GO DOWN TO THE BOAT?"  [GO DOWN] [STAY]  "Comment your choice — majority decides what happens next" / "FOLLOW TO SEE THE FINAL NIGHT"
+HUD: NIGHT 6/7 · LIGHT ON/OFF · SHIPS SAVED 1 · SHIPS LOST 1
