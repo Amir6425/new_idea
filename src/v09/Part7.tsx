@@ -6,7 +6,7 @@ import { BareCtx, Captions, clamp, Grain, useT, Vignette, Word } from "../v02/ui
 import { Beam, Boat, DockPlanks, L, Lighthouse, Sea, Sky } from "../v03/world";
 import { NightHud, SourceTag, StoneWall } from "../v03/interior";
 import { Shot, ShotRadio } from "../v04/Part2";
-import { AhmadFigure, CargoShip, JournalPage } from "../v04/objects";
+import { AhmadFigure, JournalPage } from "../v04/objects";
 import { Room } from "../v05/Part3";
 import { LensNight } from "../v06/Part4";
 import { Climber, JerryCan } from "../v06/objects";
@@ -37,8 +37,7 @@ const fa = (s: string | number) => String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵
 const ease = { ...clamp, easing: Easing.inOut(Easing.quad) };
 const E = (t: number, a: number, b: number) => interpolate(t, [a, b], [0, 1], ease);
 
-const MOSS = { cap: "#3f6b3a", capShade: "#2c4d29", jacket: "#e8742a", jacketShade: "#c85c18", rib: "#a84a12", shirt: "#2a3a4a", skin: "#d8a77c", skinShade: "#b98a60" };
-const SAILOR = { cap: "#2a3346", capShade: "#1b2230", jacket: "#f08a2e", jacketShade: "#cf6c16", rib: "#a84a12", shirt: "#1f2a36", skin: "#b97a50", skinShade: "#98603b" };
+const MOSS = { cap: "#e2b13c", capShade: "#b88a22", jacket: "#c95b2c", jacketShade: "#a8471e", rib: "#8a3a18", shirt: "#2a3a4a", skin: "#e8c9a6", skinShade: "#cfa982" };
 
 // ── fire on something: flickering tongues + rising embers over a w×h box
 const Flames: React.FC<{ w: number; h: number; k: number; seed: string }> = ({ w, h, k, seed }) => {
@@ -195,7 +194,12 @@ const LampRoom7: React.FC<LR> = ({ zoom, origin, on = 0, flame = 0, door = 0, op
               {hold === "page" && pageDrop < 1 && (() => {
                 const d = Math.max(0, pageDrop);
                 const px = hd.x - 6 + (bx - hd.x + 6) * d + Math.sin(d * 9) * 16 * d, py = hd.y + 6 + (by - hd.y - 6) * d * d;
-                return <rect x={px - 17} y={py - 22} width={34} height={44} fill="#efe4c8" stroke="#8a7a5a" strokeWidth={2} transform={`rotate(${-10 + 70 * d * Math.sin(d * 6)} ${px} ${py})`} style={{ filter: `brightness(${0.6 + 0.4 * lit})` }} />;
+                return (
+                  <g transform={`rotate(${-10 + 70 * d * Math.sin(d * 6)} ${px} ${py})`} style={{ filter: `brightness(${0.6 + 0.4 * lit})` }}>
+                    <rect x={px - 17} y={py - 22} width={34} height={44} fill="#efe4c8" stroke="#8a7a5a" strokeWidth={2} />
+                    {[0, 1, 2, 3, 4].map((j) => <line key={j} x1={px - 12} y1={py - 14 + j * 7} x2={px + 12 - (j % 2) * 7} y2={py - 14 + j * 7} stroke="#4a4034" strokeWidth={1.6} />)}
+                  </g>
+                );
               })()}
             </svg>
           </>
@@ -250,23 +254,25 @@ const ShotPortDrift: React.FC<{ from: number; to: number }> = ({ from, to }) => 
   );
 };
 
-// ── morning porthole: blue sea, a ship coming in
-const ShotPortShip: React.FC<{ from: number; to: number }> = ({ from, to }) => {
+// ── morning porthole: blue sea — the boatman's boat (green lantern) coming in
+const ShotPortBoat: React.FC<{ from: number; to: number }> = ({ from, to }) => {
   const { t } = useT();
-  const sx = interpolate(t, [from - 0.3, to + 0.3], [120, 470]);
+  const k = interpolate(t, [from - 0.3, to + 0.3], [0, 1]);
+  const bx = interpolate(k, [0, 1], [700, 470]), bs = interpolate(k, [0, 1], [0.35, 0.8]), by = interpolate(k, [0, 1], [450, 520]);
   return (
     <PortFrame sc={interpolate(t, [from, to], [1, 1.06], clamp)} day>
       <AbsoluteFill style={{ background: "linear-gradient(180deg,#8cc3ee 0%, #d6ecff 47%, #3f86c2 48%, #1f5a90 100%)" }} />
       <svg width={900} height={900} style={{ position: "absolute", inset: 0 }}>
-        <circle cx={700} cy={190} r={60} fill="#fff6c8" opacity={0.9} />
+        <circle cx={220} cy={190} r={60} fill="#fff6c8" opacity={0.9} />
         {new Array(14).fill(0).map((_, i) => {
           const y = 440 + Math.pow(i / 14, 1.5) * 460;
           return <path key={i} d={`M0 ${y} Q225 ${y + Math.sin(t * 2 + i) * 10} 450 ${y} T900 ${y}`} stroke="#9fd0f5" strokeWidth={3} fill="none" opacity={0.6} />;
         })}
-        <g transform={`translate(${sx} ${436 + Math.sin(t * 1.5) * 3}) scale(0.62)`}><CargoShip /></g>
-        {[0, 1, 2].map((i) => {
-          const x = ((t * 40 + i * 300) % 1000) - 50;
-          return <path key={i} d={`M${x} ${150 + i * 50} q12 -12 24 0 q12 -12 24 0`} stroke="#3a4a5a" strokeWidth={4} fill="none" />;
+        <path d={`M${bx + 120 * bs} ${by + 20 * bs} q60 10 140 4`} stroke="#e8f4ff" strokeWidth={4} fill="none" opacity={0.7} />
+        <g transform={`translate(${bx} ${by}) scale(${bs})`}><Boat wave={t * 2} /></g>
+        {[0, 1].map((i) => {
+          const x = ((t * 40 + i * 400) % 1000) - 50;
+          return <path key={i} d={`M${x} ${150 + i * 60} q12 -12 24 0 q12 -12 24 0`} stroke="#3a4a5a" strokeWidth={4} fill="none" />;
         })}
       </svg>
     </PortFrame>
@@ -374,13 +380,23 @@ const ShotBooks: React.FC<{ from: number; to: number; grab: number }> = ({ from,
   );
 };
 
-// ── an open logbook: his hand tears the pages out one by one
+// ── an open logbook: his hand tears the pages out one by one — every page has Ahmad's night written on it
+const PAGE_L = ["شب ۱۲۰۴.", "امشب آروم بود.", "کسی نیومد.", "چراغ تا صبح", "روشن موند."];
+const PAGE_T = [
+  ["امشب یکی", "می‌خواست وارد بشه.", "در رو باز نکردم."],
+  ["هیولاها", "بهم می‌خندن.", "از پشت شیشه", "نگام می‌کنن."],
+  ["سه بار در زدن.", "صدای زنم بود.", "جواب ندادم."],
+];
+const PAGE_R = ["بارون و باد.", "نفت داره", "تموم میشه."];
+const Hand: React.FC<{ x: number; lines: string[]; top?: number }> = ({ x, lines, top = 600 }) => (
+  <>
+    {lines.map((l, i) => <text key={i} x={x + 400} y={top + i * 74} textAnchor="end" fontFamily={FONT_TEXT} fontSize={42} fill="#352c22" style={{ direction: "rtl" }}>{l}</text>)}
+  </>
+);
 const ShotTear: React.FC<{ from: number; tears: number[] }> = ({ from, tears }) => {
   const { t } = useT();
   const sc = interpolate(t, [from - 0.1, from + 0.5], [0.9, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const lines = (seed: string, x: number) => new Array(13).fill(0).map((_, i) => (
-    <rect key={i} x={x + 40 + random(`${seed}a${i}`) * 30} y={560 + i * 58} width={220 + random(`${seed}${i}`) * 120} height={7} rx={3} fill="#4a4034" opacity={0.75} />
-  ));
+  const torn = tears.filter((a) => t > a).length;
   return (
     <AbsoluteFill style={{ background: "#2a1d14", overflow: "hidden" }}>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, #4a3322, #120c08 80%)" }} />
@@ -391,18 +407,18 @@ const ShotTear: React.FC<{ from: number; tears: number[] }> = ({ from, tears }) 
           <rect x={545} y={410} width={445} height={1020} fill="#e9dcbc" stroke="#b9a882" strokeWidth={3} />
           <line x1={540} y1={410} x2={540} y2={1430} stroke="#8a7a5a" strokeWidth={6} />
           <text x={312} y={500} textAnchor="middle" fontFamily={FONT_NUM} fontSize={48} fill="#8a2b20">۱۴۰۳</text>
-          {lines("L", 90)}
-          {lines("R0", 545)}
-          {/* torn stubs along the spine */}
+          <Hand x={90} lines={PAGE_L} />
+          {/* the page under the ones being torn */}
+          {torn < tears.length ? <Hand x={545} lines={PAGE_T[Math.min(torn, PAGE_T.length - 1)]} top={560} /> : <Hand x={545} lines={PAGE_R} top={560} />}
           {tears.map((a, i) => t > a + 0.25 && <path key={i} d={`M548 ${420 + i * 6} l14 30 l-10 30 l12 30 l-12 30`} stroke="#d9cba8" strokeWidth={4} fill="none" />)}
           {/* the page being torn: lifts, rips off and flies up-right */}
           {tears.map((a, i) => {
             const p = interpolate(t, [a, a + 0.9], [0, 1], clamp);
-            if (t < (tears[i - 1] ?? -99) + 0.9 || p >= 1) return null;
+            if (p <= 0 || p >= 1) return null;
             return (
               <g key={`p${i}`} transform={`translate(${545 + 420 * p * p} ${410 - 700 * p * p}) rotate(${-50 * p} 0 510)`} opacity={1 - p * 0.3}>
                 <rect x={0} y={0} width={445} height={1020} fill="#efe4c8" stroke="#b9a882" strokeWidth={3} />
-                {new Array(13).fill(0).map((_, j) => <rect key={j} x={40 + random(`T${i}${j}`) * 30} y={150 + j * 58} width={220 + random(`U${i}${j}`) * 120} height={7} rx={3} fill="#4a4034" opacity={0.75} />)}
+                <Hand x={0} lines={PAGE_T[i % PAGE_T.length]} top={150} />
               </g>
             );
           })}
@@ -501,11 +517,11 @@ const BURN = [
   { x: 880, y: 1760, h: 290, ig: 1.1, dir: -1 },
 ];
 const WATER = 1330;
-const ShotSunrise: React.FC<{ from: number; to: number }> = ({ from, to }) => {
+const ShotSunrise: React.FC<{ from: number; to: number; dawn: number; burn?: number }> = ({ from, to, dawn, burn }) => {
   const { t } = useT();
-  const k = E(t, from - 0.2, from + 1.6);
+  const k = E(t, dawn - 0.2, dawn + 1.6);
   const sc = interpolate(t, [from, to], [1, 1.06], ease);
-  const rise = 130 * E(t, from - 0.2, to);
+  const rise = 130 * E(t, dawn - 0.2, dawn + 12);
   return (
     <AbsoluteFill style={{ background: "#141a33", overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `scale(${sc})`, transformOrigin: "50% 58%" }}>
@@ -526,7 +542,7 @@ const ShotSunrise: React.FC<{ from: number; to: number }> = ({ from, to }) => {
         </svg>
         <AbsoluteFill style={{ background: "linear-gradient(90deg, transparent 40%, rgba(255,170,90,.18))", opacity: k }} />
         {BURN.map((b, i) => {
-          const ig = from + b.ig, fk = interpolate(t, [ig, ig + 0.3], [0, 1], clamp);
+          const ig = burn === undefined ? 1e9 : burn + b.ig, fk = interpolate(t, [ig, ig + 0.3], [0, 1], clamp);
           const ft = Math.max(0, t - ig - 0.7);
           const onDock = b.y > 1300;
           const x = b.x + b.dir * (onDock ? 260 : 220) * ft, y = b.y + (onDock ? 120 * ft : 0.5 * 1900 * ft * ft);
@@ -536,7 +552,7 @@ const ShotSunrise: React.FC<{ from: number; to: number }> = ({ from, to }) => {
           if (t < tHit) {
             return (
               <div key={i} style={{ position: "absolute", left: x - 0.35 * b.h, top: y - b.h * 0.5, transform: `rotate(${b.dir * 200 * ft}deg)`, transformOrigin: "50% 40%", opacity: onDock ? 1 - 0.8 * Math.max(0, ft - 0.8) : 1 }}>
-                <div style={{ filter: `brightness(${0.4 + 2 * fk * char})` }}><Climber h={b.h} p={fk > 0 ? 0.25 : (t - from) * 1.2} eyes={0.8 * (1 - fk)} /></div>
+                <div style={{ filter: `brightness(${0.4 + 2 * fk * char})` }}><Climber h={b.h} p={fk > 0 ? 0.25 : (t - dawn) * 1.2} eyes={0.8 * (1 - fk)} /></div>
                 <div style={{ position: "absolute", left: -b.h * 0.15, top: -b.h * 0.25, width: b.h, height: b.h * 1.2 }}><Flames w={b.h} h={b.h * 1.2} k={fk} seed={`b${i}`} /></div>
               </div>
             );
@@ -557,13 +573,15 @@ const ShotSunrise: React.FC<{ from: number; to: number }> = ({ from, to }) => {
   );
 };
 
-// ── morning: the tower door from inside (wood, round porthole). It opens — the boatman and a sailor outside
+// ── morning: the tower door from inside (wood, round porthole). It opens — the boatman comes in to get him
 const ShotDoorDay: React.FC<{ from: number; to: number; openT: number; happyT: number }> = ({ from, to, openT, happyT }) => {
   const { t } = useT();
   const sc = interpolate(t, [from, to], [1, 1.06], ease);
   const op = E(t, openT, openT + 0.8);
   const X = 190, Y = 560, Wd = 440, Hd = 1040, F = Y + Hd;
-  const mw = 250, mf = ((904 + 90) * mw) / 400;
+  const mw = 280, mf = ((904 + 90) * mw) / 400;
+  const inn = E(t, openT + 0.5, openT + 1.6);           // the boatman steps in
+  const mx = interpolate(inn, [0, 1], [X + 90, X + 250]);
   return (
     <AbsoluteFill style={{ background: "#141618", overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `scale(${sc})`, transformOrigin: "50% 55%" }}>
@@ -575,18 +593,18 @@ const ShotDoorDay: React.FC<{ from: number; to: number; openT: number; happyT: n
           <rect x={-20} y={F} width={1120} height={340} fill="#2a2622" />
           <rect x={X - 16} y={Y - 16} width={Wd + 32} height={Hd + 16} fill="#3a2a1c" stroke={L} strokeWidth={6} />
         </svg>
-        {/* outside, through the open door */}
+        {/* outside, through the open door: sky, sea, the dock with his boat */}
         <div style={{ position: "absolute", left: X, top: Y, width: Wd, height: Hd, overflow: "hidden", background: "linear-gradient(180deg,#9fd0ff 0%, #e0f2ff 52%, #3d7fb8 53%, #24609a 80%)" }}>
           <svg width={Wd} height={Hd} style={{ position: "absolute", inset: 0 }}>
             {new Array(8).fill(0).map((_, i) => {
               const y = 560 + i * 34;
               return <path key={i} d={`M0 ${y} Q110 ${y + Math.sin(t * 2 + i) * 8} 220 ${y} T440 ${y}`} stroke="#9fd0f5" strokeWidth={3} fill="none" opacity={0.5} />;
             })}
+            <g transform={`translate(300 640) scale(0.7)`}><Boat wave={t * 2} /></g>
             <path d={`M0 ${Hd} L${Wd} ${Hd} L${Wd} ${Hd - 150} L0 ${Hd - 120} Z`} fill="#8a6a44" />
             {[0, 1, 2, 3].map((i) => <line key={i} x1={0} y1={Hd - 120 + i * 36} x2={Wd} y2={Hd - 150 + i * 40} stroke="#6b4f30" strokeWidth={4} />)}
           </svg>
-          <div style={{ position: "absolute", left: 10, top: Hd - mf - 10 }}><Hero width={mw} expression="happy" look={{ x: 1, y: 0 }} colors={SAILOR} armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 8, elbow: 0 }} /></div>
-          <div style={{ position: "absolute", left: 175, top: Hd - mf + 10 }}><Hero width={mw} expression="happy" look={{ x: 1, y: 0 }} colors={MOSS} armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: t > openT + 1.2 && t < openT + 2.2 ? 140 : 10, elbow: t > openT + 1.2 && t < openT + 2.2 ? 20 : 0 }} /></div>
+          {inn < 0.35 && <div style={{ position: "absolute", left: 80, top: Hd - mf + 4 }}><Hero width={mw} expression="happy" look={{ x: 1, y: 0 }} colors={MOSS} step={inn > 0 ? Math.sin(inn * 12) * 0.8 : 0} armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 10, elbow: 0 }} /></div>}
         </div>
         {/* the door panel, hinged on the left */}
         <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
@@ -601,6 +619,13 @@ const ShotDoorDay: React.FC<{ from: number; to: number; openT: number; happyT: n
         </svg>
         <AbsoluteFill style={{ background: "radial-gradient(circle at 38% 60%, rgba(220,240,255,.35), transparent 55%)", opacity: op }} />
         <AbsoluteFill style={{ background: "radial-gradient(circle at 38% 34%, rgba(190,225,255,.18), transparent 30%)", opacity: 1 - op }} />
+        {/* once inside, he stands in front of the doorway, facing the boy */}
+        {inn >= 0.35 && (
+          <div style={{ position: "absolute", left: mx, top: F - mf + 4 }}>
+            <Hero width={mw} expression="happy" look={{ x: 1, y: 0 }} colors={MOSS} step={inn < 1 ? Math.sin(inn * 12) * 0.8 : 0}
+              armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: t > happyT - 0.2 && t < happyT + 1.2 ? 60 : 10, elbow: t > happyT - 0.2 && t < happyT + 1.2 ? -40 : 0 }} />
+          </div>
+        )}
         <div style={{ position: "absolute", left: 720, top: F - ((904 + 90) * 300) / 400, filter: `brightness(${0.75 + 0.25 * op})` }}>
           <Hero width={300} expression={t > happyT ? "happy" : op > 0.5 ? "neutral" : "worried"} look={{ x: -1, y: 0 }} sweat={op > 0.5 ? 0 : 0.4} armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 10, elbow: 0 }} />
         </div>
@@ -610,37 +635,43 @@ const ShotDoorDay: React.FC<{ from: number; to: number; openT: number; happyT: n
   );
 };
 
-// ── outside the tower door in the morning: he walks out; Ahmad's cap stays on the floor of the doorway
+// ── outside the tower door in the morning: he and the boatman walk out; he stops at Ahmad's cap on the ground and looks at it
 const ShotDoorway: React.FC<{ from: number; to: number }> = ({ from, to }) => {
   const { t } = useT();
-  const w = E(t, from + 0.7, to + 0.2);
-  const hs = 300 * (1 + 0.9 * w), hf = ((904 + 90) * hs) / 400;
-  const F = 1650 + 160 * w;
+  const wb = E(t, from + 0.3, from + 1.9), wm = E(t, from + 0.1, from + 2.0);
+  const hs = 300, hf = ((904 + 90) * hs) / 400, F = 1650;
+  const bx = interpolate(wb, [0, 1], [390, 470]), mx = interpolate(wm, [0, 1], [400, 760]);
+  const looking = t > from + 1.9;
   return (
     <AbsoluteFill style={{ background: "#d9d2c4", overflow: "hidden" }}>
-      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <rect width={1080} height={1920} fill="#e9e4d8" />
-        <rect y={0} width={1080} height={300} fill="#2f5d62" />
-        {new Array(20).fill(0).map((_, i) => <line key={i} x1={0} y1={340 + i * 70} x2={1080} y2={340 + i * 70} stroke="#cfc8b8" strokeWidth={2} />)}
-        <path d="M330 1650 L330 760 Q330 640 540 640 Q750 640 750 760 L750 1650 Z" fill="#1a1410" stroke={L} strokeWidth={8} />
-        <rect x={0} y={1650} width={1080} height={270} fill="#a39c90" />
-        <rect x={300} y={1650} width={480} height={30} fill="#8f887c" />
-      </svg>
-      <AbsoluteFill style={{ background: "linear-gradient(120deg, rgba(255,200,130,.25), transparent 60%)" }} />
-      <div style={{ position: "absolute", left: 600, top: 1700 }}><KeeperCap w={170} /></div>
-      <div style={{ position: "absolute", left: 390 + 520 * w - (hs - 300) / 2, top: F - hf }}>
-        <Hero width={hs} expression="neutral" look={{ x: w > 0.05 ? 1 : 0.2, y: w < 0.05 ? 0.5 : 0 }} step={w > 0 && w < 1 ? Math.sin(w * Math.PI * 5) * 0.9 : 0} armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 8, elbow: 0 }} />
-      </div>
+      <AbsoluteFill style={{ transform: `scale(${interpolate(t, [from, to], [1, 1.08], ease)})`, transformOrigin: "55% 80%" }}>
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+          <rect width={1080} height={1920} fill="#e9e4d8" />
+          <rect y={0} width={1080} height={300} fill="#2f5d62" />
+          {new Array(20).fill(0).map((_, i) => <line key={i} x1={0} y1={340 + i * 70} x2={1080} y2={340 + i * 70} stroke="#cfc8b8" strokeWidth={2} />)}
+          <path d="M250 1650 L250 760 Q250 640 460 640 Q670 640 670 760 L670 1650 Z" fill="#1a1410" stroke={L} strokeWidth={8} />
+          <rect x={0} y={1650} width={1080} height={270} fill="#a39c90" />
+          <rect x={220} y={1650} width={480} height={30} fill="#8f887c" />
+        </svg>
+        <AbsoluteFill style={{ background: "linear-gradient(120deg, rgba(255,200,130,.25), transparent 60%)" }} />
+        <div style={{ position: "absolute", left: 560, top: 1700 }}><KeeperCap w={170} /></div>
+        <div style={{ position: "absolute", left: mx, top: F - hf + 8 }}>
+          <Hero width={hs} expression={looking ? "neutral" : "happy"} look={{ x: looking ? -1 : 1, y: looking ? 0.4 : 0 }} colors={MOSS} step={wm > 0 && wm < 1 ? Math.sin(wm * Math.PI * 6) * 0.9 : 0} armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 8, elbow: 0 }} />
+        </div>
+        <div style={{ position: "absolute", left: bx, top: F - hf + 40 }}>
+          <Hero width={hs} expression={looking ? "worried" : "neutral"} look={{ x: looking ? 0.6 : 1, y: looking ? 1 : 0 }} step={wb > 0 && wb < 1 ? Math.sin(wb * Math.PI * 4) * 0.9 : 0} armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 8, elbow: 0 }} />
+        </div>
+      </AbsoluteFill>
       <Vignette s={0.45} />
     </AbsoluteFill>
   );
 };
 
-// ── close: the cap on the stones, his feet going past it
+// ── close: Ahmad's cap on the stones — «کلاه احمد»
 const ShotCap: React.FC<{ from: number; to: number }> = ({ from, to }) => {
   const { t } = useT();
-  const sc = interpolate(t, [from, to], [1, 1.1], ease);
-  const wk = interpolate(t, [from, from + 1.6], [0, 1], clamp);
+  const sc = interpolate(t, [from, to], [1, 1.14], ease);
+  const lab = E(t, from + 0.5, from + 1.0);
   return (
     <AbsoluteFill style={{ background: "#9a9286", overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `scale(${sc})`, transformOrigin: "50% 62%" }}>
@@ -651,15 +682,52 @@ const ShotCap: React.FC<{ from: number; to: number }> = ({ from, to }) => {
             <rect key={`${r}-${c}`} x={c * 200 - (r % 2) * 100 + 4} y={720 + r * 130} width={192} height={122} rx={10} fill="#b2ab9f" opacity={0.6 + random(`cp${r}-${c}`) * 0.4} />
           )))}
         </svg>
-        {wk < 1 && (
-          <div style={{ position: "absolute", left: interpolate(wk, [0, 1], [-300, 1200]) - 550, top: 1180 - 2733 }}>
-            <Hero width={1100} expression="neutral" step={Math.sin(wk * Math.PI * 4) * 0.9} armL={{ shoulder: 10, elbow: 0 }} armR={{ shoulder: 10, elbow: 0 }} />
-          </div>
-        )}
         <div style={{ position: "absolute", left: 190, top: 1150 }}><KeeperCap w={700} /></div>
         <AbsoluteFill style={{ background: "linear-gradient(110deg, rgba(255,205,140,.3), transparent 55%)" }} />
       </AbsoluteFill>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 820, textAlign: "center", fontFamily: FONT_NUM, fontSize: 76, color: "#ffd23f", direction: "rtl", opacity: lab,
+        transform: `translateY(${(1 - lab) * 20}px)`, textShadow: "0 4px 0 rgba(0,0,0,.55), 0 0 26px rgba(0,0,0,.8)" }}>کلاه احمد</div>
       <Vignette s={0.5} />
+    </AbsoluteFill>
+  );
+};
+
+// ── the last shot: the boatman's boat carries the two of them away from the lighthouse
+const ShotLeave: React.FC<{ from: number; to: number }> = ({ from, to }) => {
+  const { t } = useT();
+  const k = interpolate(t, [from - 0.2, to + 1.5], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
+  const bx = interpolate(k, [0, 1], [560, 150]), by = interpolate(k, [0, 1], [1480, 1160]), bs = interpolate(k, [0, 1], [1.5, 0.35]);
+  return (
+    <AbsoluteFill style={{ background: "#9fd0ff", overflow: "hidden" }}>
+      <AbsoluteFill style={{ height: 1104, background: "linear-gradient(180deg, #7fb8ea 0%, #cfe8ff 60%, #ffe2b8 100%)" }} />
+      <svg width={1080} height={1104} style={{ position: "absolute", left: 0, top: 0 }}>
+        <circle cx={260} cy={760} r={200} fill="#fff1c8" opacity={0.4} style={{ filter: "blur(30px)" }} />
+        <circle cx={260} cy={760} r={80} fill="#fff6d8" />
+        {[0, 1, 2].map((i) => {
+          const x = ((t * 35 + i * 330) % 1200) - 80;
+          return <path key={i} d={`M${x} ${300 + i * 70} q14 -14 28 0 q14 -14 28 0`} stroke="#34404c" strokeWidth={5} fill="none" />;
+        })}
+      </svg>
+      <AbsoluteFill style={{ top: 1100, background: "linear-gradient(180deg,#4a90c8,#1f5a90)" }} />
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+        {new Array(18).fill(0).map((_, i) => {
+          const y = 1100 + Math.pow(i / 18, 1.6) * 820;
+          return <path key={i} d={`M0 ${y} Q270 ${y + Math.sin(t * 2 + i) * (4 + i)} 540 ${y} T1080 ${y}`} stroke="#9fd0f5" strokeWidth={2 + i * 0.15} fill="none" opacity={0.45} />;
+        })}
+        <g transform="translate(820 1140) scale(0.9)"><Lighthouse glow={0} /></g>
+        <DockPlanks pts={[[700, 1920], [1080, 1920], [900, 1230], [850, 1230]]} n={20} />
+        <path d={`M${bx + 150 * bs} ${by + 26 * bs} q${120 * bs} ${14 * bs} ${300 * bs} ${4 * bs}`} stroke="#e8f4ff" strokeWidth={6 * bs} fill="none" opacity={0.7} />
+        <g transform={`translate(${bx} ${by}) scale(${bs})`}>
+          <Boat wave={t * 2} />
+          {/* the boy, on deck next to the boatman */}
+          <g transform={`rotate(${Math.sin(t * 2) * 3})`}>
+            <rect x={-104} y={-34} width={18} height={26} rx={4} fill="#66733A" stroke={L} strokeWidth={3} />
+            <circle cx={-95} cy={-46} r={11} fill="#C68A5C" stroke={L} strokeWidth={3} />
+            <path d="M-107 -54 L-83 -54 L-86 -62 L-104 -62 Z" fill="#222226" stroke={L} strokeWidth={2.5} />
+          </g>
+        </g>
+      </svg>
+      <Vignette s={0.45} />
     </AbsoluteFill>
   );
 };
@@ -667,18 +735,21 @@ const ShotCap: React.FC<{ from: number; to: number }> = ({ from, to }) => {
 // ── end card
 const EndCard: React.FC<{ from: number }> = ({ from }) => {
   const { t } = useT();
-  const a = E(t, from + 0.2, from + 0.9), b = E(t, from + 0.9, from + 1.4), c = E(t, from + 1.8, from + 2.3);
+  const a = E(t, from + 0.2, from + 0.9), b = E(t, from + 0.9, from + 1.4), c = E(t, from + 1.8, from + 2.3), d = E(t, from + 2.4, from + 2.9);
   const pulse = 1 + 0.03 * Math.sin(t * 5);
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{ filter: "blur(12px) brightness(.35)" }}><ShotDoorway from={from - 5} to={from - 4} /></AbsoluteFill>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 720, textAlign: "center", direction: "rtl" }}>
+      <AbsoluteFill style={{ filter: "blur(12px) brightness(.35)" }}><ShotLeave from={from - 6} to={from - 5} /></AbsoluteFill>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 660, textAlign: "center", direction: "rtl" }}>
         <div style={{ fontFamily: FONT_NUM, fontSize: 84, color: "#f4ead5", opacity: a, transform: `translateY(${(1 - a) * 30}px)`, textShadow: "0 6px 24px rgba(0,0,0,.6)" }}>هفت شب</div>
         <div style={{ fontFamily: FONT_TEXT, fontSize: 48, color: "#f4ead5", opacity: a, marginTop: 6 }}>در فانوس دریایی</div>
         <div style={{ fontFamily: FONT_NUM, fontSize: 120, color: "#e8473a", opacity: b, transform: `scale(${0.8 + 0.2 * b})`, marginTop: 30, textShadow: "0 0 30px rgba(232,71,58,.45)" }}>پایان</div>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1240, display: "flex", justifyContent: "center", opacity: c, transform: `scale(${(0.85 + 0.15 * c) * pulse})` }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1180, display: "flex", justifyContent: "center", opacity: c, transform: `scale(${(0.85 + 0.15 * c) * pulse})` }}>
         <div style={{ padding: "18px 48px", borderRadius: 40, background: "#ffc928", color: "#1a1406", fontFamily: FONT_NUM, fontSize: 40, direction: "rtl", boxShadow: "0 10px 30px rgba(255,201,40,.35)" }}>فالو کن برای داستان بعدی</div>
+      </div>
+      <div style={{ position: "absolute", left: 60, right: 60, top: 1310, textAlign: "center", fontFamily: FONT_TEXT, fontSize: 38, color: "#f4ead5", direction: "rtl", opacity: d, textShadow: "0 3px 14px rgba(0,0,0,.8)" }}>
+        داستان چطوری بود؟ برام توی کامنت‌ها بنویس
       </div>
     </AbsoluteFill>
   );
@@ -695,11 +766,11 @@ export const LighthousePart7: React.FC = () => {
   const c3 = g("cans").t0 - 0.15;                  // → the cellar: three cans
   const c4 = cutAfter("cans");                     // → the stairs with a can
   const c5 = g("ninety").t0 - 0.45;                // → feet on 99
-  const c6 = g("dusk").t0 - 1.4;                   // → dusk outside
+  const c6 = g("dusk").t0 - 0.9;                   // → dusk outside
   const onT = at("روشنه.") - 0.1;
-  const c7 = g("dusk").t1 + 0.9;                   // → time-lapse in the lamp room
+  const c7 = g("gen").t0 - 0.3;                     // → time-lapse in the lamp room: "the generator is broken…"
   const c8 = g("four50").t0 - 0.15;                // → 4:50
-  const c9 = cutAfter("four50");                   // → the desk
+  const c9 = cutAfter("find");                     // → the desk
   const c10 = g("logs").t0 - 0.15;                 // → the bookcase
   const grab = g("logs").t1 + 0.9;
   const c11 = g("pages").t0 - 0.15;                // → tearing pages
@@ -711,17 +782,20 @@ export const LighthousePart7: React.FC = () => {
   const c16 = g("coming").t1 + 1.2;                // → close on the tower
   const c17 = g("doorback").t0 - 0.15;             // → INSERT: the door comes back
   const doorT = at("ظاهر") - 0.3;
-  const openT = g("oldman").t0 - 0.75;
+  const openT = g("doorback").t1 + 1.1;            // a second of footsteps, then he opens it
   const c18 = g("noescape").t0 - 0.15;             // → caught between them
-  const sunT = g("noescape").t1 + 0.75;            // the sun
-  const c19 = g("first").t0 - 0.15;                // → sunrise outside
-  const c20 = c19 + 7.5;                           // → day 8, the porthole: a ship
+  const c19 = g("first").t0 - 0.15;                // → first light, outside (the sun comes up)
+  const sx = g("first").t1 + 1.2;                  // → back inside, in the sunlight: the old man vanishes, the creature burns
+  const sunT = sx;
+  const bk = sx + 3.0;                             // → outside: the ones on the tower burn and fall into the sea
+  const c20 = bk + 5.0;                            // → day 8, the porthole: the boatman's boat
   const honkT = c20 + 0.9;
-  const c21 = c20 + 3.8;                           // → the door opens: the boatman
-  const openD = c21 + 1.7;
-  const c22 = g("moss").t1 + 1.2;                  // → he walks out, the cap
-  const c23 = c22 + 3.5;                           // → close on the cap
-  const END = c23 + 2.7;                           // → end card
+  const c21 = g("moss").t0 - 1.6;                  // → the door opens: the boatman comes in
+  const openD = c21 + 0.35;
+  const c22 = g("moss").t1 + 0.9;                  // → they walk out together; the cap
+  const c23 = c22 + 3.6;                           // → close on the cap: «کلاه احمد»
+  const c24 = c23 + 3.0;                           // → the boat takes them away
+  const END = c24 + 4.6;                           // → end card
   // time-lapse steps
   const D = (c8 - c7) / 4;
   const li = Math.max(0, Math.min(3, Math.floor((t - c7) / D)));
@@ -743,10 +817,10 @@ export const LighthousePart7: React.FC = () => {
   const omStep = t > openT + 0.4 && t < c18 ? Math.sin((t - openT) * 6) : 0;
   const omO = interpolate(t, [openT + 0.15, openT + 0.6], [0, 1], clamp);
   // split: old man / boy / creature
-  const sunK = E(t, sunT, sunT + 0.35);
-  const vanish = interpolate(t, [sunT + 0.05, sunT + 0.55], [0, 1], clamp);
-  const crFire = interpolate(t, [sunT + 0.05, sunT + 0.3], [0, 1], clamp);
-  const crFt = Math.max(0, t - sunT - 0.45);
+  const sunK = t >= sx - 0.5 ? 1 : 0;
+  const vanish = interpolate(t, [sunT + 0.35, sunT + 0.95], [0, 1], clamp);    // first the old man fades away
+  const crFire = interpolate(t, [sunT + 1.3, sunT + 1.55], [0, 1], clamp);    // then the creature catches fire
+  const crFt = Math.max(0, t - sunT - 2.0);                                   // and falls out
   // ── HUD
   const lapse = ["8:40", "1:20", "4:02", "4:32"], lapseAm = ["ب.ظ", "ق.ظ", "ق.ظ", "ق.ظ"], oil = ["نفت: ۳ گالن", "نفت: ۲ گالن", "نفت: آخرین گالن", "نفت: آخرین گالن"];
   const feedMin = Math.min(50, 10 + Math.floor(((t - c12) / (c13 - c12)) * 41));
@@ -768,6 +842,29 @@ export const LighthousePart7: React.FC = () => {
     : t < c20 ? { label: "شب ۷ از ۷", time: "6:00", ampm: "ق.ظ", light: "فانوس: خاموش (روز)", on: false }
     : t < END ? { label: "روز ۸", time: "7:00", ampm: "ق.ظ", light: "فانوس: خاموش (روز)", on: false }
     : null;
+  const lit7 = t >= sx - 0.5;
+  const split = (
+    <LampRoom7 zoom={lit7 ? [sx, bk, 1.05, 1.1] : [c18, c19, 1.0, 1.05]} origin="50% 60%" door={1} open={1} keeper={false}>
+      <div style={{ position: "absolute", left: 425, top: FLR - HFEET, filter: `brightness(${0.6 + 0.5 * sunK})` }}>
+        <Hero width={HW} expression="shocked" look={{ x: lit7 ? (t < sunT + 1.2 ? 1 : -1) : Math.sign(Math.sin((t - c18) * 3.4) + 0.01), y: 0 }} sweat={1 - sunK} armL={{ shoulder: 25, elbow: -30 }} armR={{ shoulder: 25, elbow: -30 }} />
+      </div>
+      {vanish < 1 && (
+        <div style={{ position: "absolute", left: interpolate(t, [c18, c19], [760, 690], clamp), top: FLR - 528, opacity: 1 - vanish, filter: `brightness(${0.85 + 1.5 * vanish}) saturate(.7) blur(${vanish * 10}px)` }}>
+          <OldMan w={220} step={t < c19 ? Math.sin((t - c18) * 5) : 0} />
+        </div>
+      )}
+      {(() => {
+        const h = 520, x = interpolate(t, [c18, c19], [-300, 50], clamp) - 300 * crFt, y = FLR - h * 0.96 + 0.5 * 2600 * crFt * crFt;
+        return crFt < 1 ? (
+          <div style={{ position: "absolute", left: x, top: y, transform: `rotate(${-120 * crFt}deg)`, transformOrigin: "50% 40%" }}>
+            <div style={{ filter: `brightness(${0.5 + 2 * crFire}) drop-shadow(0 0 12px rgba(150,170,255,.45))` }}><Climber h={h} p={t < c19 ? (t - c18) * 1.4 : 0.25 + 0.05 * Math.sin(t * 9)} eyes={0.95 * (1 - crFire)} /></div>
+            <div style={{ position: "absolute", left: -60, top: -80, width: 480, height: 600 }}><Flames w={420} h={600} k={crFire} seed="cr" /></div>
+          </div>
+        ) : null;
+      })()}
+      <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(255,170,80,.8) 0%, rgba(255,190,110,.4) 45%, rgba(255,200,130,.1) 85%)", opacity: sunK }} />
+    </LampRoom7>
+  );
   const tag = GROUPS.find((x) => x.sp !== "n" && t >= x.t0 - 0.1 && t < x.t1 + 0.4);
   const honkCap = t >= honkT && t < honkT + 2.4;
   return (
@@ -789,7 +886,8 @@ export const LighthousePart7: React.FC = () => {
       {/* 4 · 4:50 — the last can is empty, the light weakens */}
       <Shot from={c8} to={c9}>
         <LampRoom7 zoom={[c8, c9, 1.2, 1.32]} origin="40% 62%" on={interpolate(t, [at("خالی") - 0.6, c9], [1, 0.45], clamp) * (0.92 + 0.08 * Math.sin(t * 23))} flame={0.5}
-          hold="can" arm={E(t, at("خالی") - 0.9, at("خالی") - 0.5)} tilt={E(t, at("خالی") - 0.9, at("خالی") - 0.5) * (0.9 + 0.1 * Math.sin(t * 30))} expr="worried" sweat={0.8} />
+          hold="can" arm={E(t, at("خالی") - 0.9, at("خالی") - 0.5) - E(t, g("find").t0 - 0.5, g("find").t0 - 0.1)} tilt={(E(t, at("خالی") - 0.9, at("خالی") - 0.5) - E(t, g("find").t0 - 0.5, g("find").t0 - 0.1)) * (0.9 + 0.1 * Math.sin(t * 30))}
+          expr="worried" sweat={0.8} look={t > g("find").t0 ? { x: Math.sin((t - g("find").t0) * 2.6) > 0 ? 1 : -1, y: -0.1 } : undefined} />
       </Shot>
       {/* 5 · Ahmad's logbooks — thirty years → page by page, into the fire */}
       <Shot from={c9} to={c10}><Room expr="worried" noteOn={false} push={[c9, c10, 1, 1.06]} look={{ x: 1, y: 0 }} sweat={0.6} dim={0.15} /></Shot>
@@ -815,37 +913,20 @@ export const LighthousePart7: React.FC = () => {
           )}
         </LampRoom7>
       </Shot>
-      {/* 9 · no way out: the old man on one side, a creature on the other → the sun */}
-      <Shot from={c18} to={c19}>
-        <LampRoom7 zoom={[c18, c19, 1.0, 1.05]} origin="50% 60%" door={1} open={1} keeper={false}>
-          <div style={{ position: "absolute", left: 425, top: FLR - HFEET, filter: `brightness(${0.6 + 0.5 * sunK})` }}>
-            <Hero width={HW} expression="shocked" look={{ x: t > sunT ? -1 : Math.sign(Math.sin((t - c18) * 3.4) + 0.01), y: 0 }} sweat={1 - sunK} armL={{ shoulder: 25, elbow: -30 }} armR={{ shoulder: 25, elbow: -30 }} />
-          </div>
-          {vanish < 1 && (
-            <div style={{ position: "absolute", left: interpolate(t, [c18, sunT], [740, 690], clamp), top: FLR - 528, opacity: 1 - vanish, filter: `brightness(${0.85 + 1.5 * vanish}) saturate(.7) blur(${vanish * 10}px)` }}>
-              <OldMan w={220} step={t < sunT ? Math.sin((t - c18) * 5) : 0} />
-            </div>
-          )}
-          {(() => {
-            const h = 520, x = interpolate(t, [c18, sunT], [-280, 50], clamp) - 300 * crFt, y = FLR - h * 0.96 + 0.5 * 2600 * crFt * crFt;
-            return crFt < 1 ? (
-              <div style={{ position: "absolute", left: x, top: y, transform: `rotate(${-120 * crFt}deg)`, transformOrigin: "50% 40%" }}>
-                <div style={{ filter: `brightness(${0.5 + 2 * crFire}) drop-shadow(0 0 12px rgba(150,170,255,.45))` }}><Climber h={h} p={t < sunT ? (t - c18) * 1.4 : 0.25} eyes={0.95 * (1 - crFire)} /></div>
-                <div style={{ position: "absolute", left: -60, top: -80, width: 480, height: 600 }}><Flames w={420} h={600} k={crFire} seed="cr" /></div>
-              </div>
-            ) : null;
-          })()}
-          <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(255,170,80,.8) 0%, rgba(255,190,110,.4) 45%, rgba(255,200,130,.1) 85%)", opacity: sunK }} />
-        </LampRoom7>
-        <AbsoluteFill style={{ background: "#fff3d6", opacity: interpolate(t, [sunT, sunT + 0.06, sunT + 0.45], [0, 0.75, 0], clamp) }} />
-      </Shot>
-      {/* 10 · 6:00 first light — they burn and fall into the sea */}
-      <Shot from={c19} to={c20}><ShotSunrise from={c19} to={c20} /></Shot>
-      {/* 11 · day 8, 7:00 — a ship, two honks → the door: the boatman → he walks out, the cap stays */}
-      <Shot from={c20} to={c21}><ShotPortShip from={c20} to={c21} /></Shot>
+      {/* 9 · no way out: the old man on one side, a creature on the other, closing in */}
+      <Shot from={c18} to={c19}>{split}</Shot>
+      {/* 10 · 6:00 first light — the sun comes up over the sea (they're still on the tower) */}
+      <Shot from={c19} to={sx}><ShotSunrise from={c19} to={sx} dawn={c19} /></Shot>
+      {/* 11 · back to the boy, in the sunlight: the old man vanishes, then the creature catches fire and falls */}
+      <Shot from={sx} to={bk}>{split}</Shot>
+      {/* 12 · outside: the ones on the tower and the dock burn and fall into the sea */}
+      <Shot from={bk} to={c20}><ShotSunrise from={bk} to={c20} dawn={c19 - 3} burn={bk} /></Shot>
+      {/* 13 · day 8, 7:00 — the boatman's boat, two honks → the door: the boatman comes in → out together → the cap → the boat leaves */}
+      <Shot from={c20} to={c21}><ShotPortBoat from={c20} to={c21} /></Shot>
       <Shot from={c21} to={c22}><ShotDoorDay from={c21} to={c22} openT={openD} happyT={at("دووم")} /></Shot>
       <Shot from={c22} to={c23}><ShotDoorway from={c22} to={c23} /></Shot>
-      <Shot from={c23} to={END}><ShotCap from={c23} to={END} /></Shot>
+      <Shot from={c23} to={c24}><ShotCap from={c23} to={c24} /></Shot>
+      <Shot from={c24} to={END}><ShotLeave from={c24} to={END} /></Shot>
       <Shot from={END} to={999}><EndCard from={END} /></Shot>
       <Grain />
       {!bare && hud && (
@@ -866,12 +947,12 @@ export const LighthousePart7: React.FC = () => {
 
       {!bare && (<>
         <Audio src={staticFile("voice/v09_part7.wav")} />
-        <Audio src={staticFile("sfx/p4/drone.wav")} loop volume={(fr) => interpolate(fr / fps, [0, c17, sunT, sunT + 1.5], [0.09, 0.12, 0.16, 0], clamp)} />
+        <Audio src={staticFile("sfx/p4/drone.wav")} loop volume={(fr) => interpolate(fr / fps, [0, c17, c19, c19 + 2], [0.09, 0.12, 0.16, 0], clamp)} />
         <Audio src={staticFile("sfx/p4/rain.wav")} loop volume={(fr) => interpolate(fr / fps, [c2 - 0.3, c2 + 0.3], [0.08, 0], clamp)} />
         <Audio src={staticFile("sfx/waves.wav")} loop volume={(fr) => {
           const tt = fr / fps;
           const out = (a: number, b: number) => interpolate(tt, [a - 0.2, a + 0.2, b - 0.2, b + 0.2], [0, 1, 1, 0], clamp);
-          return 0.12 * out(c6, c7) + 0.16 * out(c15, c17) + 0.16 * out(c19, c20) + 0.1 * out(c20, c21) + 0.12 * out(openD, END);
+          return 0.12 * out(c6, c7) + 0.16 * out(c15, c17) + 0.16 * out(c19, sx) + 0.16 * out(bk, c20) + 0.1 * out(c20, c21) + 0.12 * out(openD, END + 1);
         }} />
         {/* day 7: the radio is silent */}
         <Sequence from={s(c2 + 0.2)}><Audio src={staticFile("sfx/p4/squelch.wav")} volume={0.35} /></Sequence>
@@ -903,30 +984,25 @@ export const LighthousePart7: React.FC = () => {
         <Sequence from={s(c15 + 1.3)}><Audio src={staticFile("sfx/p7/splash.wav")} volume={0.14} /></Sequence>
         <Sequence from={s(c15 + 0.8)}><Audio src={staticFile("sfx/p7/skitter.wav")} volume={0.35} /></Sequence>
         <Sequence from={s(c16)}><Audio src={staticFile("sfx/p4/climb.wav")} volume={0.4} /></Sequence>
-        {/* the door comes back, footsteps, it opens */}
+        {/* the door comes back; footsteps coming closer behind it (a second of them, no door sound) — then he walks out */}
         <Sequence from={s(doorT)}><Audio src={staticFile("sfx/p6/vanish.wav")} volume={0.35} /></Sequence>
-        {[0, 1, 2, 3].map((i) => <Sequence key={`bt${i}`} from={s(at("صدای") + 0.15 + i * 0.42)}><Audio src={staticFile("sfx/p7/boot.wav")} volume={0.25 + i * 0.08} /></Sequence>)}
-        <Sequence from={s(openT - 0.1)}><Audio src={staticFile("sfx/p7/creak.wav")} volume={0.4} /></Sequence>
-        {[0, 1, 2, 3, 4, 5].map((i) => <Sequence key={`ob${i}`} from={s(openT + 0.6 + i * 0.55)}><Audio src={staticFile("sfx/p7/boot.wav")} volume={0.22} /></Sequence>)}
+        {[0, 1, 2, 3, 4].map((i) => <Sequence key={`bt${i}`} from={s(at("صدای") + 0.2 + i * 0.45)}><Audio src={staticFile("sfx/p7/boot.wav")} volume={0.2 + i * 0.07} /></Sequence>)}
+        {[0, 1, 2, 3, 4, 5].map((i) => <Sequence key={`ob${i}`} from={s(openT + 0.6 + i * 0.55)}><Audio src={staticFile("sfx/p7/boot.wav")} volume={0.25} /></Sequence>)}
         <Sequence from={s(c18)}><Audio src={staticFile("sfx/p7/skitter.wav")} volume={0.3} /></Sequence>
         <Sequence from={s(c18 + 0.2)}><Audio src={staticFile("sfx/p4/riser.wav")} volume={0.25} /></Sequence>
-        {/* the sun */}
-        <Sequence from={s(sunT)}><Audio src={staticFile("sfx/p6/flare.wav")} volume={0.55} /></Sequence>
-        <Sequence from={s(sunT + 0.05)}><Audio src={staticFile("sfx/p6/vanish.wav")} volume={0.4} /></Sequence>
-        <Sequence from={s(sunT + 0.1)}><Audio src={staticFile("sfx/p7/burst.wav")} volume={0.5} /></Sequence>
-        <Sequence from={s(c19)} durationInFrames={s(c20 - c19)}><Audio src={staticFile("sfx/p7/sizzle.wav")} loop volume={0.2} /></Sequence>
-        {BURN.map((b, i) => (
-          <React.Fragment key={`bu${i}`}>
-            <Sequence from={s(c19 + b.ig)}><Audio src={staticFile("sfx/p7/burst.wav")} volume={0.3} /></Sequence>
-            <Sequence from={s(c19 + b.ig + 0.7 + (b.y > 1300 ? 1.3 : Math.sqrt((2 * (WATER - b.y)) / 1900)))}><Audio src={staticFile("sfx/p7/splash.wav")} volume={0.35} /></Sequence>
-          </React.Fragment>
-        ))}
-        <Sequence from={s(c20 - 2.2)}><Audio src={staticFile("sfx/p7/gulls.wav")} volume={0.18} /></Sequence>
-        {/* day 8 */}
+        {/* first light → the old man fades, the creature burns */}
+        <Sequence from={s(c19)}><Audio src={staticFile("sfx/p6/flare.wav")} volume={0.4} /></Sequence>
+        <Sequence from={s(sunT + 0.3)}><Audio src={staticFile("sfx/p6/vanish.wav")} volume={0.45} /></Sequence>
+        <Sequence from={s(sunT + 1.3)}><Audio src={staticFile("sfx/p7/burst.wav")} volume={0.5} /></Sequence>
+        <Sequence from={s(sunT + 1.4)} durationInFrames={s(c20 - sunT - 1.4)}><Audio src={staticFile("sfx/p7/sizzle.wav")} loop volume={0.18} /></Sequence>
+        {BURN.map((b, i) => <Sequence key={`bu${i}`} from={s(bk + b.ig)}><Audio src={staticFile("sfx/p7/burst.wav")} volume={0.3} /></Sequence>)}
+        <Sequence from={s(c20 - 2.0)}><Audio src={staticFile("sfx/p7/gulls.wav")} volume={0.18} /></Sequence>
+        {/* day 8 — the boat honks; the door opens without a sound; they leave */}
         <Sequence from={s(honkT)}><Audio src={staticFile("sfx/p6/honk.wav")} volume={0.6} /></Sequence>
-        <Sequence from={s(openD - 0.1)}><Audio src={staticFile("sfx/p7/creak.wav")} volume={0.35} /></Sequence>
+        {[0, 1, 2].map((i) => <Sequence key={`mi${i}`} from={s(openD + 0.6 + i * 0.4)}><Audio src={staticFile("sfx/p4/step.wav")} volume={0.25} /></Sequence>)}
         <Sequence from={s(openD + 0.9)}><Audio src={staticFile("sfx/p7/gulls.wav")} volume={0.15} /></Sequence>
-        {[0, 1, 2, 3].map((i) => <Sequence key={`wo${i}`} from={s(c22 + 0.8 + i * 0.5)}><Audio src={staticFile("sfx/p4/step.wav")} volume={0.3} /></Sequence>)}
+        {[0, 1, 2, 3].map((i) => <Sequence key={`wo${i}`} from={s(c22 + 0.3 + i * 0.4)}><Audio src={staticFile("sfx/p4/step.wav")} volume={0.3} /></Sequence>)}
+        <Sequence from={s(c24 + 0.5)}><Audio src={staticFile("sfx/p7/gulls.wav")} volume={0.18} /></Sequence>
         <Sequence from={s(END)}><Audio src={staticFile("sfx/p4/impact.wav")} volume={0.3} /></Sequence>
       </>)}
     </AbsoluteFill>
