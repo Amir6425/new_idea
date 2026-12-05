@@ -15,3 +15,4 @@
 - «رفرنس قسمت چهارم» یعنی ویدیوی `uploads/references/part4_reference.mp4` (ادامه‌ی داستان فانوس، ~۱۰۴ ثانیه). متن: `uploads/references/part4_reference_transcript.txt`، فریم‌ها: `uploads/references/part4_reference_frames.jpg`.
 - «رفرنس قسمت پنجم» یعنی ویدیوی `uploads/references/part5_reference.mp4` (ادامه‌ی داستان فانوس، ~۱۲۴ ثانیه). متن: `uploads/references/part5_reference_transcript.txt`، فریم‌ها: `uploads/references/part5_reference_frames.jpg`.
 - «رفرنس قسمت ششم» یعنی ویدیوی `uploads/references/part6_reference.mp4` (ادامه‌ی داستان فانوس، ~۷۹ ثانیه). متن: `uploads/references/part6_reference_transcript.txt`، فریم‌ها: `uploads/references/part6_reference_frames.jpg`.
+- «رفرنس قسمت هفتم» یعنی ویدیوی `uploads/references/part7_reference.mp4` (قسمت آخر داستان فانوس، ~۱۲۰ ثانیه). متن: `uploads/references/part7_reference_transcript.txt`، فریم‌ها: `uploads/references/part7_reference_frames.jpg`.
