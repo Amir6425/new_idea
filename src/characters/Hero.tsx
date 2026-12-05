@@ -40,6 +40,7 @@ export type HeroProps = {
   style?: React.CSSProperties;
   width?: number;
   headOnly?: boolean;
+  elder?: { hair: "curly" | "straight" | "bald"; hairColor?: string; beardColor?: string; beardShade?: string }; // old man: grey hair style + long beard, no cap
 };
 
 const C = HERO_COLORS;
@@ -67,7 +68,7 @@ const Mouth: React.FC<{ kind: string; talk: number }> = ({ kind, talk }) => {
   return <path d="M188 232 Q201 234 214 231" fill="none" {...S} strokeWidth={4.5} />;
 };
 
-export const HeroHead: React.FC<HeroProps> = ({ expression = "neutral", blink = 0, look = { x: 0, y: 0 }, talk = 0, sweat = 0, flush = 0 }) => {
+export const HeroHead: React.FC<HeroProps> = ({ expression = "neutral", blink = 0, look = { x: 0, y: 0 }, talk = 0, sweat = 0, flush = 0, elder }) => {
   const C = React.useContext(ColorCtx);
   const f = FACES[expression];
   const ry = Math.max(0.6, f.eye * (1 - blink));
@@ -87,6 +88,7 @@ export const HeroHead: React.FC<HeroProps> = ({ expression = "neutral", blink = 
       {flush > 0 && (
         <path d="M146 130 Q146 78 200 76 Q256 78 256 132 L256 178 Q256 232 222 256 Q200 270 178 256 Q144 232 144 178 Z" fill="#e0342c" opacity={0.42 * flush} />
       )}
+      {!elder && (<>
       {/* stubble */}
       <path d="M150 192 Q152 238 180 256 Q200 268 222 256 Q250 238 252 192 Q246 226 226 240 Q200 250 176 240 Q156 226 150 192 Z" fill="#000" opacity={0.16} />
       <path d="M180 214 Q201 206 222 214 L222 246 Q201 256 180 246 Z" fill="#000" opacity={0.1} />
@@ -102,6 +104,40 @@ export const HeroHead: React.FC<HeroProps> = ({ expression = "neutral", blink = 
       {/* brim */}
       <path d="M150 114 Q201 102 252 114 Q266 128 246 138 Q201 128 156 138 Q136 128 150 114 Z" fill={C.capShade} {...S} />
       <path d="M160 132 Q201 122 242 132" fill="none" stroke="#00000040" strokeWidth={4} />
+      </>)}
+      {elder && (() => {
+        const H = elder.hairColor ?? "#d8d4cc", HS = "#b9b4aa";
+        return (
+          <g>
+            {/* forehead wrinkles */}
+            {[104, 116].map((y, i) => <path key={y} d={`M${172 + i * 4} ${y} Q201 ${y - 5} ${230 - i * 4} ${y}`} fill="none" stroke={C.skinShade} strokeWidth={3.5} strokeLinecap="round" />)}
+            {elder.hair === "bald" && (
+              <g>
+                <path d="M152 112 Q126 122 128 148 Q122 170 134 186 Q130 200 148 206 Q142 186 146 166 Q144 136 152 112 Z" fill={H} {...S} strokeWidth={4} />
+                <path d="M250 112 Q276 122 274 148 Q280 170 268 186 Q272 200 254 206 Q260 186 256 166 Q258 136 250 112 Z" fill={H} {...S} strokeWidth={4} />
+                <path d="M134 150 q6 -6 10 2 M268 150 q-6 -6 -10 2" fill="none" stroke={HS} strokeWidth={3} />
+                <ellipse cx={180} cy={92} rx={16} ry={7} fill="#fff" opacity={0.35} />
+              </g>
+            )}
+            {elder.hair === "straight" && (
+              <g>
+                <path d="M138 196 L138 116 Q138 66 201 62 Q264 66 264 116 L264 196 L252 196 L250 128 Q236 100 201 100 Q166 100 152 128 L150 196 Z" fill={H} {...S} />
+                <path d="M201 64 Q192 84 168 104 M201 64 Q214 86 236 102" fill="none" stroke={HS} strokeWidth={3.5} />
+                {[146, 256].map((x) => <path key={x} d={`M${x} 130 L${x} 192`} stroke={HS} strokeWidth={3} />)}
+              </g>
+            )}
+            {elder.hair === "curly" && (
+              <g>
+                {[[150, 120], [146, 150], [150, 178], [162, 92], [184, 74], [210, 70], [234, 80], [252, 98], [256, 128], [258, 158], [254, 184]].map(([x, y], i) => (
+                  <circle key={i} cx={x} cy={y} r={i > 2 && i < 8 ? 22 : 17} fill={H} {...S} strokeWidth={4} />
+                ))}
+                <path d="M152 112 Q176 84 201 88 Q228 84 250 112 Q228 100 201 102 Q174 100 152 112 Z" fill={H} />
+                {[[176, 80], [204, 74], [228, 84], [150, 140], [254, 140]].map(([x, y], i) => <path key={`c${i}`} d={`M${x - 7} ${y} q7 -8 14 0`} fill="none" stroke={HS} strokeWidth={3} />)}
+              </g>
+            )}
+          </g>
+        );
+      })()}
       {/* eyes */}
       {[176, 226].map((cx, i) => (
         <g key={cx}>
@@ -114,11 +150,26 @@ export const HeroHead: React.FC<HeroProps> = ({ expression = "neutral", blink = 
         </g>
       ))}
       {/* brows */}
-      <rect x={158} y={136 + f.by} width={36} height={10} rx={5} fill={C.hair} transform={`rotate(${f.bl} 176 ${141 + f.by})`} />
-      <rect x={208} y={136 + f.by} width={36} height={10} rx={5} fill={C.hair} transform={`rotate(${f.br} 226 ${141 + f.by})`} />
+      <rect x={158} y={136 + f.by} width={36} height={elder ? 12 : 10} rx={5} fill={elder ? (elder.hairColor ?? "#d8d4cc") : C.hair} stroke={elder ? C.line : undefined} strokeWidth={elder ? 2.5 : 0} transform={`rotate(${f.bl} 176 ${141 + f.by})`} />
+      <rect x={208} y={136 + f.by} width={36} height={elder ? 12 : 10} rx={5} fill={elder ? (elder.hairColor ?? "#d8d4cc") : C.hair} stroke={elder ? C.line : undefined} strokeWidth={elder ? 2.5 : 0} transform={`rotate(${f.br} 226 ${141 + f.by})`} />
       {/* nose */}
       <path d="M204 158 Q200 186 192 198 Q200 206 212 200" fill="none" {...S} strokeWidth={4} />
       <Mouth kind={f.mouth} talk={talk} />
+      {elder && (() => {
+        const B = elder.beardColor ?? "#ecebe6", BS = elder.beardShade ?? "#c9c5bc";
+        return (
+          <g>
+            {/* long beard (with a gap for the mouth) down over the chest */}
+            <path fillRule="evenodd" d="M146 176 Q144 250 168 300 Q186 350 201 372 Q216 350 234 300 Q258 250 256 176 Q250 210 232 214 Q201 206 170 214 Q152 210 146 176 Z M201 220 m-24 12 a24 15 0 1 0 48 0 a24 15 0 1 0 -48 0 Z" fill={B} {...S} />
+            <path d="M232 214 Q252 230 248 260 Q238 310 214 350 Q232 300 236 254 Q236 228 232 214 Z" fill={BS} opacity={0.8} />
+            {[[178, 262, 186, 318], [201, 270, 201, 340], [224, 262, 216, 318], [164, 230, 172, 270], [238, 230, 230, 270]].map(([x1, y1, x2, y2], i) => (
+              <path key={i} d={`M${x1} ${y1} Q${(x1 + x2) / 2 + 4} ${(y1 + y2) / 2} ${x2} ${y2}`} fill="none" stroke={BS} strokeWidth={3.5} strokeLinecap="round" />
+            ))}
+            {/* moustache */}
+            <path d="M166 222 Q184 204 201 214 Q218 204 236 222 Q222 230 201 222 Q180 230 166 222 Z" fill={B} {...S} strokeWidth={4} />
+          </g>
+        );
+      })()}
       {/* sweat */}
       {sweat > 0 && (
         <path d="M254 120 Q264 136 262 144 Q258 152 250 148 Q244 142 254 120 Z" fill="#9BD8F2" opacity={sweat} {...S} strokeWidth={3} />
