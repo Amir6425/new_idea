@@ -13,6 +13,7 @@ import { Climber, JerryCan } from "../v06/objects";
 import { ShotClimb, ShotFeet } from "../v07/Part5";
 import { ShotDoorPort } from "../v08/Part6";
 import { Brand } from "../brand/Watermark";
+import { BOATMAN_COLORS } from "../characters/BoatmanSheet";
 import timing from "./timing.json";
 
 // v09 · the lighthouse, part 7 (the finale) — Persian remake of the part-7 reference, shot for shot, plus the requested insert
@@ -37,7 +38,6 @@ const fa = (s: string | number) => String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵
 const ease = { ...clamp, easing: Easing.inOut(Easing.quad) };
 const E = (t: number, a: number, b: number) => interpolate(t, [a, b], [0, 1], ease);
 
-const MOSS = { cap: "#e2b13c", capShade: "#b88a22", jacket: "#c95b2c", jacketShade: "#a8471e", rib: "#8a3a18", shirt: "#2a3a4a", skin: "#e8c9a6", skinShade: "#cfa982" };
 
 // ── fire on something: flickering tongues + rising embers over a w×h box
 const Flames: React.FC<{ w: number; h: number; k: number; seed: string }> = ({ w, h, k, seed }) => {
@@ -604,7 +604,7 @@ const ShotDoorDay: React.FC<{ from: number; to: number; openT: number; happyT: n
             <path d={`M0 ${Hd} L${Wd} ${Hd} L${Wd} ${Hd - 150} L0 ${Hd - 120} Z`} fill="#8a6a44" />
             {[0, 1, 2, 3].map((i) => <line key={i} x1={0} y1={Hd - 120 + i * 36} x2={Wd} y2={Hd - 150 + i * 40} stroke="#6b4f30" strokeWidth={4} />)}
           </svg>
-          {inn < 0.35 && <div style={{ position: "absolute", left: 80, top: Hd - mf + 4 }}><Hero width={mw} expression="happy" look={{ x: 1, y: 0 }} colors={MOSS} step={inn > 0 ? Math.sin(inn * 12) * 0.8 : 0} armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 10, elbow: 0 }} /></div>}
+          {inn < 0.35 && <div style={{ position: "absolute", left: 80, top: Hd - mf + 4 }}><Hero width={mw} expression="happy" look={{ x: 1, y: 0 }} colors={BOATMAN_COLORS} elder={{ hair: "bald" }} step={inn > 0 ? Math.sin(inn * 12) * 0.8 : 0} armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 10, elbow: 0 }} /></div>}
         </div>
         {/* the door panel, hinged on the left */}
         <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
@@ -622,7 +622,7 @@ const ShotDoorDay: React.FC<{ from: number; to: number; openT: number; happyT: n
         {/* once inside, he stands in front of the doorway, facing the boy */}
         {inn >= 0.35 && (
           <div style={{ position: "absolute", left: mx, top: F - mf + 4 }}>
-            <Hero width={mw} expression="happy" look={{ x: 1, y: 0 }} colors={MOSS} step={inn < 1 ? Math.sin(inn * 12) * 0.8 : 0}
+            <Hero width={mw} expression="happy" look={{ x: 1, y: 0 }} colors={BOATMAN_COLORS} elder={{ hair: "bald" }} step={inn < 1 ? Math.sin(inn * 12) * 0.8 : 0}
               armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: t > happyT - 0.2 && t < happyT + 1.2 ? 60 : 10, elbow: t > happyT - 0.2 && t < happyT + 1.2 ? -40 : 0 }} />
           </div>
         )}
@@ -656,7 +656,7 @@ const ShotDoorway: React.FC<{ from: number; to: number }> = ({ from, to }) => {
         <AbsoluteFill style={{ background: "linear-gradient(120deg, rgba(255,200,130,.25), transparent 60%)" }} />
         <div style={{ position: "absolute", left: 560, top: 1700 }}><KeeperCap w={170} /></div>
         <div style={{ position: "absolute", left: mx, top: F - hf + 8 }}>
-          <Hero width={hs} expression={looking ? "neutral" : "happy"} look={{ x: looking ? -1 : 1, y: looking ? 0.4 : 0 }} colors={MOSS} step={wm > 0 && wm < 1 ? Math.sin(wm * Math.PI * 6) * 0.9 : 0} armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 8, elbow: 0 }} />
+          <Hero width={hs} expression={looking ? "neutral" : "happy"} look={{ x: looking ? -1 : 1, y: looking ? 0.4 : 0 }} colors={BOATMAN_COLORS} elder={{ hair: "bald" }} step={wm > 0 && wm < 1 ? Math.sin(wm * Math.PI * 6) * 0.9 : 0} armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 8, elbow: 0 }} />
         </div>
         <div style={{ position: "absolute", left: bx, top: F - hf + 40 }}>
           <Hero width={hs} expression={looking ? "worried" : "neutral"} look={{ x: looking ? 0.6 : 1, y: looking ? 1 : 0 }} step={wb > 0 && wb < 1 ? Math.sin(wb * Math.PI * 4) * 0.9 : 0} armL={{ shoulder: 8, elbow: 0 }} armR={{ shoulder: 8, elbow: 0 }} />
