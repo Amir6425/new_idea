@@ -81,7 +81,7 @@ const StairsWide: React.FC<{ pos: number; swing: number; count: number | null; c
   );
 };
 // climbing (or going down) a range of the flight between t0 and t1, counting the steps
-const ShotClimb: React.FC<{ t0: number; t1: number; c0: number; c1: number | null; can?: boolean; down?: boolean; door?: boolean; counter?: boolean }> = ({ t0, t1, c0, c1, can, down, door, counter = true }) => {
+export const ShotClimb: React.FC<{ t0: number; t1: number; c0: number; c1: number | null; can?: boolean; down?: boolean; door?: boolean; counter?: boolean }> = ({ t0, t1, c0, c1, can, down, door, counter = true }) => {
   const { t } = useT();
   const steps = 6;
   const per = (t1 - t0) / steps;
@@ -96,7 +96,7 @@ const ShotClimb: React.FC<{ t0: number; t1: number; c0: number; c1: number | nul
 };
 
 // ── close-up of the feet on the top steps; the big number painted on the riser (red at 100)
-const ShotFeet: React.FC<{ from: number; n: number; dim?: number; banner?: number }> = ({ from, n, dim = 0, banner = 0 }) => {
+export const ShotFeet: React.FC<{ from: number; n: number; dim?: number; banner?: number }> = ({ from, n, dim = 0, banner = 0 }) => {
   const { t } = useT();
   const k = interpolate(t, [from + 0.1, from + 0.9], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
   const red = n === 100;

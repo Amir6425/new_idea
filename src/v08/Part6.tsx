@@ -263,7 +263,7 @@ const ShotStormBoat: React.FC<{ from: number; to: number; sweep: [number, number
 };
 
 // ── at the tower door at night: green light in its porthole; the keeper on the right, looking at it
-const ShotDoorPort: React.FC<{ from: number; to: number }> = ({ from, to }) => {
+export const ShotDoorPort: React.FC<{ from: number; to: number }> = ({ from, to }) => {
   const { t } = useT();
   const sc = interpolate(t, [from, to], [1, 1.08], clamp);
   const gl = 0.75 + 0.25 * Math.sin(t * 3.1);
