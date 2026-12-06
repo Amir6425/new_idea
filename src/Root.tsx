@@ -8,7 +8,7 @@ import { Part1, PART1_FRAMES, Part1Full, PART1_FULL_FRAMES } from "./v02/Part1";
 import { LighthouseFull, FULL_FRAMES, LighthousePart1, V03_FRAMES } from "./v03/Part1";
 import { LighthousePart2, P2_FRAMES } from "./v04/Part2";
 import { LighthousePart3, P3_FRAMES } from "./v05/Part3";
-import { BrandPreview, Ep2Branded, Ep3Branded, MarkSheet } from "./brand/Preview";
+import { BrandPreview, Ep2Branded, Ep3Branded, MarkSheet, WatermarkPng } from "./brand/Preview";
 import { EpisodeStill, LighthouseTeaser, TEASER_FRAMES } from "./teaser/Teaser";
 import { LighthousePart4, P4_FRAMES } from "./v06/Part4";
 import { LighthousePart5, P5_FRAMES } from "./v07/Part5";
@@ -53,6 +53,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="FA-Lighthouse-Ep7" component={LighthousePart7} width={1080} height={1920} fps={30} durationInFrames={P7_FRAMES} />
     <Composition id="Boatman-Sheet" component={BoatmanSheet} width={2200} height={1000} fps={30} durationInFrames={1} />
     <Composition id="Mark-Sheet" component={MarkSheet} width={1080} height={600} fps={30} durationInFrames={1} />
+    <Composition id="Watermark-PNG" component={WatermarkPng} width={250} height={70} fps={30} durationInFrames={1} />
     {/* main character drawn in code: sheet (still) + 6 s animated preview */}
     <Composition id="Hero-Sheet" component={HeroSheet} width={2200} height={1100} fps={30} durationInFrames={1} />
     <Composition id="Hero-Preview" component={HeroPreview} width={1080} height={1920} fps={30} durationInFrames={180} />

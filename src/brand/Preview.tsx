@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { LighthousePart3, P3_POLL } from "../v05/Part3";
 import { LighthousePart2, P2_POLL } from "../v04/Part2";
-import { Brand, KeyholeMark } from "./Watermark";
+import { Brand, KeyholeMark, Watermark } from "./Watermark";
 
 // preview: part 3 with the watermark on top
 export const BrandPreview: React.FC = () => (
@@ -33,5 +33,12 @@ export const Ep3Branded: React.FC = () => (
   <AbsoluteFill>
     <LighthousePart3 />
     <Brand until={P3_POLL} cycle={15} />
+  </AbsoluteFill>
+);
+
+// the watermark alone on a transparent canvas — exactly as it sits on a 1080×1920 video (keyhole 52 px + «Raze.Dastan»), full opacity
+export const WatermarkPng: React.FC = () => (
+  <AbsoluteFill style={{ background: "transparent" }}>
+    <Watermark opacity={1} x={8} y={8} size={52} />
   </AbsoluteFill>
 );

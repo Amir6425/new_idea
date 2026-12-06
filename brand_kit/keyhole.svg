@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="520" viewBox="0 0 100 130">
+  <defs>
+    <mask id="m">
+      <circle cx="50" cy="38" r="30" fill="white"/>
+      <path d="M37 58 L63 58 L72 128 L28 128 Z" fill="white"/>
+      <path d="M41.5 31 Q50 25 58.5 31 L59 42 L41 42 Z" fill="black"/>
+      <ellipse cx="50" cy="42.5" rx="14" ry="2.6" fill="black"/>
+      <path d="M45.5 44 L54.5 44 L55.5 52 L44.5 52 Z" fill="black"/>
+      <path d="M44.5 52 L55.5 52 L62 61 L64 128 L36 128 L38 61 Z" fill="black"/>
+      <path d="M44.8 52 L55.2 52 L50 63 Z" fill="white"/>
+    </mask>
+  </defs>
+  <rect width="100" height="130" fill="#F4EAD5" mask="url(#m)"/>
+</svg>
