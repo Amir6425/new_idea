@@ -17,6 +17,7 @@ import { LighthousePart7, P7_FRAMES } from "./v09/Part7";
 import { BoatmanSheet } from "./characters/BoatmanSheet";
 import { LighthouseCover } from "./v03/Cover";
 import { ForestCover } from "./covers/ForestCover";
+import { TikTokCover, COVERS } from "./covers/TikTokCover";
 
 // Every video = one <Composition>. Add yours below (import it, give it an id, size, fps and length).
 export const RemotionRoot: React.FC = () => (
@@ -38,6 +39,9 @@ export const RemotionRoot: React.FC = () => (
     {/* forest cover: three boys */}
     <Composition id="Forest-Cover" component={ForestCover} width={1080} height={1920} fps={30} durationInFrames={1} />
     {/* post cover (still) */}
+    {COVERS.map(({ id, ...p }) => (
+      <Composition key={id} id={`TikTok-Cover-${id}`} component={TikTokCover} defaultProps={p} width={1080} height={1920} fps={30} durationInFrames={1} />
+    ))}
     <Composition id="Lighthouse-Cover" component={LighthouseCover} width={1080} height={1920} fps={30} durationInFrames={1} />
     {/* v04 · the lighthouse, part 2 */}
     <Composition id="FA-Lighthouse-Ep2" component={LighthousePart2} width={1080} height={1920} fps={30} durationInFrames={P2_FRAMES} />
